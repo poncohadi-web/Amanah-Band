@@ -1,0 +1,6 @@
+{
+  "name": "Ruang Band",
+  "description": "Workspace manajemen kegiatan band untuk mengatur jadwal latihan, jadwal manggung, setlist lagu, perlengkapan panggung, personel, dan kas band.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

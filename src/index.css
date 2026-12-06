@@ -1,0 +1,442 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-cinzel: "Cinzel Decorative", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes bandLogoFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+  }
+  33% {
+    transform: translate3d(0, -4px, 0) rotate(-0.9deg) scale(1.015);
+  }
+  66% {
+    transform: translate3d(0, 1px, 0) rotate(0.7deg) scale(1.01);
+  }
+}
+
+@keyframes bandLogoSheen {
+  0%, 55% {
+    transform: translate3d(-160%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  65% {
+    opacity: 0.75;
+  }
+  88% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translate3d(220%, 0, 0) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes bandLogoAura {
+  0%, 100% {
+    opacity: 0.38;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.72;
+    transform: scale(1.05);
+  }
+}
+
+.animate-band-logo-float {
+  animation: bandLogoFloat 5.2s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+  will-change: transform;
+}
+
+.animate-band-logo-sheen {
+  animation: bandLogoSheen 4.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-band-logo-aura {
+  animation: bandLogoAura 3.8s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes bandTitleGlowPulse {
+  0%, 100% {
+    text-shadow:
+      0 0 6px rgba(96, 165, 250, 0.35),
+      0 0 14px rgba(147, 197, 253, 0.45);
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgba(59, 130, 246, 0.55),
+      0 0 22px rgba(191, 219, 254, 0.85);
+  }
+}
+
+@keyframes bandHeroLightSweep {
+  0% {
+    background-position: 0% 50%;
+    filter:
+      drop-shadow(0 0 8px rgba(147, 197, 253, 0.55))
+      drop-shadow(0 0 18px rgba(30, 64, 175, 0.55));
+  }
+  50% {
+    background-position: 100% 50%;
+    filter:
+      drop-shadow(0 0 14px rgba(255, 255, 255, 0.8))
+      drop-shadow(0 0 28px rgba(96, 165, 250, 0.75));
+  }
+  100% {
+    background-position: 0% 50%;
+    filter:
+      drop-shadow(0 0 8px rgba(147, 197, 253, 0.55))
+      drop-shadow(0 0 18px rgba(30, 64, 175, 0.55));
+  }
+}
+
+.band-name-cinzel-light {
+  font-family: var(--font-cinzel);
+  font-weight: 700;
+  animation: bandTitleGlowPulse 3.2s ease-in-out infinite;
+}
+
+.member-name-cinzel {
+  font-family: var(--font-cinzel);
+  font-weight: 700;
+}
+
+.band-hero-cinzel-light {
+  font-family: var(--font-cinzel);
+  font-weight: 700;
+  background-image: linear-gradient(
+    110deg,
+    #1e3a8a 0%,
+    #60a5fa 20%,
+    #ffffff 38%,
+    #e0f2fe 48%,
+    #60a5fa 65%,
+    #1e3a8a 82%,
+    #ffffff 100%
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: bandHeroLightSweep 4.2s ease-in-out infinite;
+}
+
+@keyframes sloganWipeLtr {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 0, 0);
+    opacity: 0.25;
+  }
+  16% {
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  78% {
+    clip-path: inset(0 0 0 0);
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+  85% {
+    clip-path: inset(0 0 0 100%);
+    transform: translate3d(10px, 0, 0);
+    opacity: 0;
+  }
+  86%, 100% {
+    clip-path: inset(0 100% 0 0);
+    transform: translate3d(-14px, 0, 0);
+    opacity: 0;
+  }
+}
+
+.slogan-wipe-ltr {
+  display: inline-block;
+  animation: sloganWipeLtr 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: clip-path, transform, opacity;
+}
+
+.slogan-thin-white-outline {
+  paint-order: stroke fill;
+  -webkit-text-stroke: 0.45px rgba(255, 255, 255, 0.85);
+  text-shadow: 0 1px 2px rgba(2, 6, 23, 0.75);
+}
+
+@keyframes sloganStarSpinCw {
+  0% {
+    transform: rotate(0deg) scale(0.95);
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+    filter: drop-shadow(0 0 6px rgba(96, 165, 250, 0.9))
+      drop-shadow(0 0 9px rgba(255, 138, 76, 0.65));
+  }
+  100% {
+    transform: rotate(360deg) scale(0.95);
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  }
+}
+
+@keyframes sloganStarSpinCcw {
+  0% {
+    transform: rotate(360deg) scale(0.95);
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  }
+  50% {
+    transform: rotate(180deg) scale(1.1);
+    filter: drop-shadow(0 0 6px rgba(255, 138, 76, 0.9))
+      drop-shadow(0 0 9px rgba(96, 165, 250, 0.65));
+  }
+  100% {
+    transform: rotate(0deg) scale(0.95);
+    filter: drop-shadow(0 0 3px rgba(255, 255, 255, 0.65));
+  }
+}
+
+.slogan-star-spin {
+  animation: sloganStarSpinCw 4.2s linear infinite;
+  will-change: transform, filter;
+}
+
+.slogan-star-spin-reverse {
+  animation: sloganStarSpinCcw 4.2s linear infinite;
+  will-change: transform, filter;
+}
+
+@keyframes sloganFlashGlow {
+  0%, 84% {
+    opacity: 0;
+    transform: scale3d(0.35, 0.65, 1);
+  }
+  87% {
+    opacity: 0.95;
+    transform: scale3d(0.95, 1.05, 1);
+  }
+  90% {
+    opacity: 1;
+    transform: scale3d(1.06, 1.15, 1);
+  }
+  94% {
+    opacity: 0.45;
+    transform: scale3d(1.12, 0.85, 1);
+  }
+  97%, 100% {
+    opacity: 0;
+    transform: scale3d(0.4, 0.6, 1);
+  }
+}
+
+@keyframes sloganFlashStreak {
+  0%, 84% {
+    opacity: 0;
+    transform: translate3d(-65%, 0, 0) scaleX(0.7);
+  }
+  86% {
+    opacity: 1;
+    transform: translate3d(-35%, 0, 0) scaleX(0.95);
+  }
+  91% {
+    opacity: 1;
+    transform: translate3d(25%, 0, 0) scaleX(1.1);
+  }
+  96% {
+    opacity: 0;
+    transform: translate3d(70%, 0, 0) scaleX(0.8);
+  }
+  97%, 100% {
+    opacity: 0;
+    transform: translate3d(-65%, 0, 0) scaleX(0.7);
+  }
+}
+
+.slogan-flash-glow {
+  background:
+    radial-gradient(
+      ellipse 34% 48% at 50% 50%,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(224, 242, 254, 0.72) 34%,
+      rgba(255, 237, 213, 0.38) 56%,
+      transparent 80%
+    ),
+    radial-gradient(
+      ellipse 46% 62% at 34% 50%,
+      rgba(96, 165, 250, 0.85) 0%,
+      rgba(59, 130, 246, 0.45) 42%,
+      transparent 78%
+    ),
+    radial-gradient(
+      ellipse 46% 62% at 66% 50%,
+      rgba(255, 122, 56, 0.85) 0%,
+      rgba(249, 115, 22, 0.45) 42%,
+      transparent 78%
+    ),
+    linear-gradient(
+      90deg,
+      transparent 4%,
+      rgba(59, 130, 246, 0.75) 22%,
+      rgba(255, 255, 255, 1) 50%,
+      rgba(249, 115, 22, 0.75) 78%,
+      transparent 96%
+    );
+  background-size: 100% 100%, 100% 100%, 100% 100%, 100% 2px;
+  background-position: center, center, center, center;
+  background-repeat: no-repeat;
+  filter:
+    drop-shadow(0 0 10px rgba(255, 255, 255, 0.85))
+    drop-shadow(-8px 0 18px rgba(59, 130, 246, 0.75))
+    drop-shadow(8px 0 18px rgba(249, 115, 22, 0.75));
+  mix-blend-mode: screen;
+  animation: sloganFlashGlow 6.8s ease-out infinite;
+  will-change: transform, opacity;
+}
+
+.slogan-flash-streak {
+  background: linear-gradient(
+    108deg,
+    transparent 14%,
+    rgba(59, 130, 246, 0.55) 30%,
+    rgba(147, 197, 253, 0.88) 41%,
+    rgba(255, 255, 255, 1) 50%,
+    rgba(253, 186, 116, 0.88) 59%,
+    rgba(249, 115, 22, 0.55) 70%,
+    transparent 86%
+  );
+  mix-blend-mode: screen;
+  animation: sloganFlashStreak 6.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes basecampBlink {
+  0%, 42%, 100% {
+    opacity: 1;
+  }
+  50%, 62% {
+    opacity: 0.12;
+  }
+}
+
+.basecamp-blink {
+  animation: basecampBlink 1.4s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@keyframes stageLightOnA {
+  0%, 40% {
+    opacity: 1;
+  }
+  48%, 92% {
+    opacity: 0.08;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes stageLightOnB {
+  0%, 40% {
+    opacity: 0.08;
+  }
+  48%, 92% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0.08;
+  }
+}
+
+@keyframes stageLightOffA {
+  0%, 40% {
+    opacity: 0;
+  }
+  48%, 92% {
+    opacity: 0.68;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes stageLightOffB {
+  0%, 40% {
+    opacity: 0.68;
+  }
+  48%, 92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.68;
+  }
+}
+
+.stage-light-on-a {
+  animation: stageLightOnA 2.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.stage-light-on-b {
+  animation: stageLightOnB 2.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.stage-light-off-a {
+  animation: stageLightOffA 2.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+.stage-light-off-b {
+  animation: stageLightOffB 2.2s ease-in-out infinite;
+  will-change: opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .slogan-wipe-ltr {
+    clip-path: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .slogan-flash-glow,
+  .slogan-flash-streak,
+  .stage-light-off-a,
+  .stage-light-off-b {
+    opacity: 0 !important;
+  }
+
+  .stage-light-on-a,
+  .stage-light-on-b {
+    opacity: 0.55 !important;
+  }
+
+  .basecamp-blink {
+    opacity: 1 !important;
+  }
+}

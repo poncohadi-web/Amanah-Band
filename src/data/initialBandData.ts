@@ -472,143 +472,65 @@ Uooo uooo Eh Dasar Kamu Bajingan`,
     durationSec: 291,
     readiness: 'practice',
     leadVocal: 'Asya Azizah',
-    structure: `[Intro]
-Am   E   Am   E
-Am   E   Am   E
-Am
+    structure: `Intro
 
-[Verse]
-Am                    Dm
-Kutuliskan sebuah c’rita cinta segitiga
-G                        C
+Dm A/C# Dm A/C# (2x) Dm
+
+Verse 1
+
+Dm              Gm
+Kutuliskan sebuah cerita cinta segitiga
+C                    F
 Di mana akulah yang jadi peran utama
-F                    Dm
+Bb             Gm
 Aku tak dapat membohongi segala rasa
-E                     Am   E    Am
-Aku mencintai dia dan di – ri – nya
+A                  Dm   A/C# Dm
+Aku mencintai dia dan di - ri - nya
 
-[Verse]
-Am                     Dm
+Verse 2
+
+Dm              Gm
 Nanti pukul satu dia menemui aku
-G                  C
+C                    F
 Maka jangan kamu pasang wajah yang cemburu
-F                       Dm
+Bb             Gm
 Nanti bila dia datang menemui aku
-E                         Am  E    Am
-Maka cepat-cepat kamu ngumpet du - lu
+A                  Dm   A/C# Dm
+Maka cepat-cepat kamu ngumpet dulu
 
-[Chorus]
-Am                     Dm
+Reff (Chorus)
+
+Dm              Gm
 Dan aku sudah pernah bilang
-G                    C
+C                    F
 Pacarku bukan cuma kamu saja
-F            Dm
+Bb             Gm
 Ku mempunyai dua hati
-E                     Am
-Yang tak bisa untuk kutinggali  wooo wooo
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                   C
+A                  Dm
+Yang tak bisa untuk kutinggali (wu woo...)
+Dm              Gm
+Kan aku sudah pernah bilang
+C                    F
 Janganlah kamu terlalu sayang
-F                        Dm
+Bb             Gm
 Dan bila nanti kau menghilang
-E                     Am   E     Am
+A                  Dm   A/C# Dm
 Ku masih punya lelaki ca - da - ngan
 
-[Interlude]
-Am   E   Am   E   Am
+Interlude / Solo
 
-[Verse]
-Am                    Dm
-Kutuliskan sebuah c’rita cinta segitiga
-G                        C
-Di mana akulah yang jadi peran utama
-F                    Dm
-Aku tak dapat membohongi segala rasa
-E                     Am   E    Am
-Aku mencintai dia dan di – ri – nya
+Dm Gm C F
+Bb Gm A Dm (2x)
+(Ulangi bagian Reff)
 
-[Verse]
-Am                     Dm
-Nanti pukul satu dia menemui aku
-G                  C
-Maka jangan kamu pasang wajah yang cemburu
-F                       Dm
-Nanti bila dia datang menemui aku
-E                         Am  E    Am
-Maka cepat-cepat kamu ngumpet du - lu
+Outro
 
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                    C
-Pacarku bukan cuma kamu saja
-F            Dm
-Ku mempunyai dua hati
-E                     Am
-Yang tak bisa untuk kutinggali  wooo wooo
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                   C
-Janganlah kamu terlalu sayang
-F                        Dm
-Dan bila nanti kau menghilang
-E                     Am   E     Am
-Ku masih punya lelaki ca - da - ngan
-
-[Interlude]
-Am   Dm   G   C   F    Dm   E   Am
-Am   Dm   G   C   F    Dm   E   Am  E  Am
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                    C
-Pacarku bukan cuma kamu saja
-F            Dm
-Ku mempunyai dua hati
-E                     Am
-Yang tak bisa untuk kutinggali  hiii hi hi
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                   C
-Janganlah kamu terlalu sayang
-F                        Dm
-Dan bila nanti kau menghilang
-E                     Am   E    Am
-Ku masih punya lelaki ca - da - ngan
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                    C
-Pacarku bukan cuma kamu saja
-F            Dm
-Ku mempunyai dua hati
-E                     Am
-Yang tak bisa untuk kutinggali  wooo wooo
-
-[Chorus]
-Am                     Dm
-Dan aku sudah pernah bilang
-G                   C
-Janganlah kamu terlalu sayang
-F                        Dm
-Dan bila nanti kau menghilang
-E                     Am   E    Am
-Ku masih punya lelaki ca - da - ngan
-
-[Outro]
-Am     E    Am   E                 Am   E
-Aah… lelaki cadangan… ooh…  lelaki cadangan
-       Am    E          Am
-Lelaki cadangan… lelaki cadangan`,
+Dm A/C# Dm A/C#
+A auu... lelaki cadangan (aaa...)
+Dm A/C#
+Ooh... lelaki cadangan... (lelaki, lelaki)
+Dm A/C# Dm
+(Lelaki cadangan...) ye e... lelaki cadangan...`,
     notes: '',
     youtubeUrl: 'https://youtu.be/fh61RTB1Rks?si=6r60WEgZ6BUOW_dv',
   },
@@ -717,7 +639,7 @@ export const INITIAL_SCHEDULES: ScheduleEvent[] = [
     id: 'ev-latihan-20261206',
     title: 'Latihan Rutin Amanah Band',
     category: 'rehearsal',
-    date: '2026-12-06',
+    date: '2026-12-13',
     startTime: '09:00',
     endTimeLabel: 'selesai',
     venue: 'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',

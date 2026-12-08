@@ -156,6 +156,9 @@ export default function App() {
       const latihan20261206Synced = window.localStorage.getItem(
         'ruangband_schedule_latihan_20261206_v9',
       );
+      const latihan20261213Synced = window.localStorage.getItem(
+        'ruangband_schedule_latihan_20261213_v10',
+      );
       if (
         !schedulesEmptySynced ||
         !revanScheduleSynced ||
@@ -163,7 +166,8 @@ export default function App() {
         !revanJan2027Synced ||
         !latihan20261202Synced ||
         !removeLatihan20261202Synced ||
-        !latihan20261206Synced
+        !latihan20261206Synced ||
+        !latihan20261213Synced
       ) {
         window.localStorage.setItem('ruangband_schedules_empty_v1', '1');
         window.localStorage.setItem('ruangband_schedule_revan_v2', '1');
@@ -172,6 +176,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_schedule_latihan_20261202_v5', '1');
         window.localStorage.setItem('ruangband_schedule_remove_latihan_20261202_v6', '1');
         window.localStorage.setItem('ruangband_schedule_latihan_20261206_v9', '1');
+        window.localStorage.setItem('ruangband_schedule_latihan_20261213_v10', '1');
         const defaultSampleIds = new Set(['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6']);
         setSchedules((prev) => {
           const cleaned = prev
@@ -189,6 +194,7 @@ export default function App() {
               if (updated.id === 'ev-latihan-20261206') {
                 updated = {
                   ...updated,
+                  date: !latihan20261213Synced ? '2026-12-13' : updated.date,
                   venue:
                     'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',
                 };
@@ -233,6 +239,9 @@ export default function App() {
       const removeRequestMamaRevanSynced = window.localStorage.getItem(
         'ruangband_songs_remove_mama_revan_v9',
       );
+      const lelakiCadanganDmSynced = window.localStorage.getItem(
+        'ruangband_song_lelaki_cadangan_dm_v10',
+      );
       if (
         !setlistSongsEmptySynced ||
         !maulanaSongSynced ||
@@ -242,7 +251,8 @@ export default function App() {
         !republikSongSynced ||
         !allSongsInSetlistSynced ||
         !songYoutubeLinksSynced ||
-        !removeRequestMamaRevanSynced
+        !removeRequestMamaRevanSynced ||
+        !lelakiCadanganDmSynced
       ) {
         window.localStorage.setItem('ruangband_setlist_songs_empty_v1', '1');
         window.localStorage.setItem('ruangband_song_maulana_v2', '1');
@@ -253,6 +263,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_setlist_all_songs_v7', '1');
         window.localStorage.setItem('ruangband_songs_youtube_links_v8', '1');
         window.localStorage.setItem('ruangband_songs_remove_mama_revan_v9', '1');
+        window.localStorage.setItem('ruangband_song_lelaki_cadangan_dm_v10', '1');
         const defaultSongIds = new Set(['s1', 's2', 's3', 's4', 's5', 's6', 's7']);
         const defaultSetlistIds = new Set(['sl1', 'sl2']);
         const initialSongsById = new Map(INITIAL_SONGS.map((s) => [s.id, s]));
@@ -273,6 +284,12 @@ export default function App() {
               if (cleanedTitle !== nextItem.title) {
                 nextItem = { ...nextItem, title: cleanedTitle };
               }
+            }
+            if (!lelakiCadanganDmSynced && existing.id === 's-lelaki-cadangan' && target) {
+              nextItem = {
+                ...nextItem,
+                structure: target.structure,
+              };
             }
             return nextItem;
           });

@@ -79,9 +79,9 @@ export default function App() {
 
   useEffect(() => {
     try {
-      const synced = window.localStorage.getItem('ruangband_agenda_poster_revan_v2');
+      const synced = window.localStorage.getItem('ruangband_agenda_poster_revan_v3');
       if (!synced) {
-        window.localStorage.setItem('ruangband_agenda_poster_revan_v2', '1');
+        window.localStorage.setItem('ruangband_agenda_poster_revan_v3', '1');
         setAgendaPosterUrl(INITIAL_AGENDA_POSTER);
       }
     } catch {

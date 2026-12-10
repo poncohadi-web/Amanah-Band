@@ -652,7 +652,7 @@ export const INITIAL_SCHEDULES: ScheduleEvent[] = [
     id: 'ev-revan-20261227',
     title: 'Acara Tasyakuran Khitan Ananda Revan',
     category: 'gig',
-    date: '2027-01-10',
+    date: '2027-01-17',
     startTime: '16:00',
     venue: 'Grand Permata Residence Blok M8',
     status: 'confirmed',
@@ -731,7 +731,7 @@ export const INITIAL_GEAR: GearItem[] = [
 export const INITIAL_FINANCE: FinanceEntry[] = [
   {
     id: 'f-khitanan-20261227',
-    date: '2027-01-10',
+    date: '2027-01-17',
     description: 'Manggung Acara Khitanan',
     category: 'Manggung',
     type: 'income',

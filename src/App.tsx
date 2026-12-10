@@ -159,6 +159,9 @@ export default function App() {
       const latihan20261213Synced = window.localStorage.getItem(
         'ruangband_schedule_latihan_20261213_v10',
       );
+      const revanJan172027Synced = window.localStorage.getItem(
+        'ruangband_schedule_revan_date_20270117_v11',
+      );
       if (
         !schedulesEmptySynced ||
         !revanScheduleSynced ||
@@ -167,7 +170,8 @@ export default function App() {
         !latihan20261202Synced ||
         !removeLatihan20261202Synced ||
         !latihan20261206Synced ||
-        !latihan20261213Synced
+        !latihan20261213Synced ||
+        !revanJan172027Synced
       ) {
         window.localStorage.setItem('ruangband_schedules_empty_v1', '1');
         window.localStorage.setItem('ruangband_schedule_revan_v2', '1');
@@ -177,6 +181,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_schedule_remove_latihan_20261202_v6', '1');
         window.localStorage.setItem('ruangband_schedule_latihan_20261206_v9', '1');
         window.localStorage.setItem('ruangband_schedule_latihan_20261213_v10', '1');
+        window.localStorage.setItem('ruangband_schedule_revan_date_20270117_v11', '1');
         const defaultSampleIds = new Set(['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6']);
         setSchedules((prev) => {
           const cleaned = prev
@@ -185,11 +190,12 @@ export default function App() {
               let updated =
                 ev.id === 'ev-revan-20261227' && !ev.startTime ? { ...ev, startTime: '16:00' } : ev;
               if (
-                !revanJan2027Synced &&
+                (!revanJan2027Synced || !revanJan172027Synced) &&
                 (updated.id === 'ev-revan-20261227' ||
-                  (updated.category === 'gig' && updated.date === '2026-12-27'))
+                  (updated.category === 'gig' &&
+                    (updated.date === '2026-12-27' || updated.date === '2027-01-10')))
               ) {
-                updated = { ...updated, date: '2027-01-10' };
+                updated = { ...updated, date: '2027-01-17' };
               }
               if (updated.id === 'ev-latihan-20261206') {
                 updated = {
@@ -652,23 +658,32 @@ export default function App() {
       const financeJan2027Synced = window.localStorage.getItem(
         'ruangband_finance_khitanan_date_20270110_v3',
       );
-      if (!financeZeroSynced || !financeKhitananSynced || !financeJan2027Synced) {
+      const financeJan172027Synced = window.localStorage.getItem(
+        'ruangband_finance_khitanan_date_20270117_v4',
+      );
+      if (
+        !financeZeroSynced ||
+        !financeKhitananSynced ||
+        !financeJan2027Synced ||
+        !financeJan172027Synced
+      ) {
         window.localStorage.setItem('ruangband_finance_zero_v1', '1');
         window.localStorage.setItem('ruangband_finance_khitanan_v2', '1');
         window.localStorage.setItem('ruangband_finance_khitanan_date_20270110_v3', '1');
+        window.localStorage.setItem('ruangband_finance_khitanan_date_20270117_v4', '1');
         const defaultSampleIds = new Set(['f1', 'f2', 'f3', 'f4', 'f5']);
         setFinance((prev) => {
           const cleaned = prev
             .filter((entry) => !defaultSampleIds.has(entry.id))
             .map((entry) => {
               if (
-                !financeJan2027Synced &&
+                (!financeJan2027Synced || !financeJan172027Synced) &&
                 (entry.id === 'f-khitanan-20261227' ||
-                  (entry.date === '2026-12-27' &&
+                  ((entry.date === '2026-12-27' || entry.date === '2027-01-10') &&
                     entry.amount === 500000 &&
                     entry.description.trim().toLowerCase() === 'manggung acara khitanan'))
               ) {
-                return { ...entry, date: '2027-01-10' };
+                return { ...entry, date: '2027-01-17' };
               }
               return entry;
             });

@@ -13,7 +13,7 @@ import {
 export const HERO_STUDIO_IMAGE = '/src/assets/images/regenerated_image_1795762918983.png';
 
 export const INITIAL_AGENDA_POSTER =
-  '/assets/aistudio/Tasyakuran_Khitan_Ananda_Revan_5aa13d9e.png';
+  '/assets/aistudio/Poster_Promo_Amanah_e3755b59.mp4';
 
 export const INITIAL_UPLOADED_PHOTOS: string[] = [
   '/assets/aistudio/4_d43d0b9d.png',

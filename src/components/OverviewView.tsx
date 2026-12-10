@@ -157,6 +157,26 @@ function resizePosterImage(file: File): Promise<string> {
   });
 }
 
+function isVideoPosterUrl(url: string): boolean {
+  return (
+    url.startsWith('data:video/') ||
+    /\.(mp4|webm|mov|m4v|ogg)(\?.*)?$/i.test(url.trim())
+  );
+}
+
+function readVideoAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    if (file.size > 4 * 1024 * 1024) {
+      reject(new Error('Ukuran video upload langsung maksimal 4 MB.'));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error(`Gagal membaca file ${file.name}`));
+    reader.onload = () => resolve(String(reader.result));
+    reader.readAsDataURL(file);
+  });
+}
+
 export function OverviewView({
   bandProfile,
   onUpdateBandProfile,
@@ -191,18 +211,22 @@ export function OverviewView({
 
   const handlePosterFile = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
-    const file = Array.from(fileList).find((f) => f.type.startsWith('image/'));
+    const file = Array.from(fileList).find(
+      (f) => f.type.startsWith('image/') || f.type.startsWith('video/'),
+    );
     if (!file) {
-      setPosterError('Pilih file gambar yang valid (JPG, PNG, WebP).');
+      setPosterError('Pilih file gambar atau video yang valid (JPG, PNG, WebP, MP4).');
       return;
     }
     setPosterError('');
     setIsProcessingPoster(true);
     try {
-      const dataUrl = await resizePosterImage(file);
+      const dataUrl = file.type.startsWith('video/')
+        ? await readVideoAsDataUrl(file)
+        : await resizePosterImage(file);
       onUpdateAgendaPoster(dataUrl);
     } catch (err) {
-      setPosterError(err instanceof Error ? err.message : 'Gagal memproses gambar poster.');
+      setPosterError(err instanceof Error ? err.message : 'Gagal memproses file poster.');
     } finally {
       setIsProcessingPoster(false);
     }
@@ -467,7 +491,7 @@ export function OverviewView({
                 <input
                   ref={posterInputRef}
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/*"
                   onChange={async (e) => {
                     await handlePosterFile(e.target.files);
                     e.target.value = '';
@@ -483,12 +507,24 @@ export function OverviewView({
                       className="group relative flex-1 min-h-[140px] w-full overflow-hidden rounded-lg border border-white/60 dark:border-white/15 bg-slate-950/15 dark:bg-slate-950/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
                       aria-label="Lihat ukuran penuh poster atau iklan"
                     >
-                      <ResilientImage
-                        src={agendaPosterUrl}
-                        alt={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
-                        className="w-full h-48 object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.02]"
-                        fallbackLabel="Poster / Iklan"
-                      />
+                      {isVideoPosterUrl(agendaPosterUrl) ? (
+                        <video
+                          src={agendaPosterUrl}
+                          autoPlay
+                          loop
+                          muted
+                          playsInline
+                          aria-label={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
+                          className="w-full h-48 object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <ResilientImage
+                          src={agendaPosterUrl}
+                          alt={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
+                          className="w-full h-48 object-contain mx-auto transition-transform duration-200 group-hover:scale-[1.02]"
+                          fallbackLabel="Poster / Iklan"
+                        />
+                      )}
                     </button>
                     <div className="flex items-center justify-between gap-1">
                       <button
@@ -555,7 +591,7 @@ export function OverviewView({
                       {isProcessingPoster ? 'Memproses...' : 'Upload Poster / Iklan'}
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
-                      JPG, PNG, WebP
+                      JPG, PNG, WebP, MP4
                     </p>
                   </div>
                 )}
@@ -892,12 +928,24 @@ export function OverviewView({
               </button>
             </div>
             <div className="bg-slate-950 flex items-center justify-center overflow-hidden p-2 sm:p-4 flex-1 min-h-[260px]">
-              <ResilientImage
-                src={agendaPosterUrl}
-                alt={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
-                className="max-w-full max-h-[75vh] object-contain"
-                fallbackLabel="Poster / Iklan"
-              />
+              {isVideoPosterUrl(agendaPosterUrl) ? (
+                <video
+                  src={agendaPosterUrl}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  aria-label={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
+                  className="max-w-full max-h-[75vh] object-contain"
+                />
+              ) : (
+                <ResilientImage
+                  src={agendaPosterUrl}
+                  alt={nextGig ? `Poster ${nextGig.title}` : 'Poster atau Iklan Acara'}
+                  className="max-w-full max-h-[75vh] object-contain"
+                  fallbackLabel="Poster / Iklan"
+                />
+              )}
             </div>
           </div>
         </div>

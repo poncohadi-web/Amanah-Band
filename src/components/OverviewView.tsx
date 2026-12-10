@@ -1,6 +1,7 @@
 import {
   ArrowRight,
   Calendar,
+  Download,
   Edit3,
   ImagePlus,
   Maximize2,
@@ -177,6 +178,22 @@ function readVideoAsDataUrl(file: File): Promise<string> {
   });
 }
 
+function getPosterDownloadFilename(url: string, eventTitle?: string): string {
+  const baseName = (eventTitle ? `Poster-${eventTitle}` : 'Poster-Amanah-Band')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (url.startsWith('data:')) {
+    const match = url.match(/^data:(?:image|video)\/([a-z0-9+.-]+);/i);
+    const ext = match ? match[1].replace('jpeg', 'jpg') : isVideoPosterUrl(url) ? 'mp4' : 'png';
+    return `${baseName}.${ext}`;
+  }
+  const cleanUrl = url.split('?')[0].split('#')[0];
+  const extMatch = cleanUrl.match(/\.([a-z0-9]+)$/i);
+  const ext = extMatch ? extMatch[1].toLowerCase() : isVideoPosterUrl(url) ? 'mp4' : 'jpg';
+  return `${baseName}.${ext}`;
+}
+
 export function OverviewView({
   bandProfile,
   onUpdateBandProfile,
@@ -256,6 +273,9 @@ export function OverviewView({
     ? primarySetlist.songIds.map((id) => songsById[id]).filter(Boolean)
     : [];
   const primarySetlistSec = primarySetlistSongs.reduce((acc, s) => acc + s.durationSec, 0);
+  const posterDownloadFilename = agendaPosterUrl
+    ? getPosterDownloadFilename(agendaPosterUrl, nextGig?.title)
+    : '';
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
@@ -556,6 +576,14 @@ export function OverviewView({
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                    <a
+                      href={agendaPosterUrl}
+                      download={posterDownloadFilename}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-md bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white backdrop-blur-sm transition-colors whitespace-nowrap"
+                    >
+                      <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>Download</span>
+                    </a>
                   </>
                 ) : (
                   <div
@@ -918,14 +946,24 @@ export function OverviewView({
               <h3 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-slate-100 truncate">
                 {nextGig ? `Poster / Iklan — ${nextGig.title}` : 'Poster / Iklan Acara'}
               </h3>
-              <button
-                type="button"
-                onClick={() => setPosterPreviewOpen(false)}
-                className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-                aria-label="Tutup pratinjau poster"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={agendaPosterUrl}
+                  download={posterDownloadFilename}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white backdrop-blur-sm transition-colors whitespace-nowrap"
+                >
+                  <Download className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Download</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setPosterPreviewOpen(false)}
+                  className="p-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                  aria-label="Tutup pratinjau poster"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
             <div className="bg-slate-950 flex items-center justify-center overflow-hidden p-2 sm:p-4 flex-1 min-h-[260px]">
               {isVideoPosterUrl(agendaPosterUrl) ? (

@@ -447,7 +447,7 @@ export function OverviewView({
               aria-label={`Edit profil ${bandProfile.name}`}
               className="self-start sm:self-end rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
-              <AnimatedBandLogo bandName={bandProfile.name} size="md" />
+              <AnimatedBandLogo bandName={bandProfile.name} size="md" alternatingColorGlow />
             </button>
           </div>
         </div>

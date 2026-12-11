@@ -6,6 +6,7 @@ interface AnimatedBandLogoProps {
   bandName: string;
   size?: 'sm' | 'md' | 'lg';
   className?: string;
+  alternatingColorGlow?: boolean;
 }
 
 const SIZE_CLASSES: Record<NonNullable<AnimatedBandLogoProps['size']>, string> = {
@@ -30,6 +31,7 @@ export function AnimatedBandLogo({
   bandName,
   size = 'md',
   className = '',
+  alternatingColorGlow = false,
 }: AnimatedBandLogoProps) {
   const particleSizes = PARTICLE_SIZE_CLASSES[size];
 
@@ -85,10 +87,26 @@ export function AnimatedBandLogo({
       <div
         className={`animate-band-logo-float relative flex items-center justify-center transition-transform duration-200 ease-out group-hover:scale-105 ${SIZE_CLASSES[size]}`}
       >
+        {alternatingColorGlow && (
+          <>
+            <span
+              aria-hidden="true"
+              className="band-logo-zone-cyan pointer-events-none absolute -left-2 top-0 bottom-0 w-3/5 rounded-full blur-lg"
+            />
+            <span
+              aria-hidden="true"
+              className="band-logo-zone-orange pointer-events-none absolute -right-2 top-1 bottom-1 w-3/5 rounded-full blur-lg"
+            />
+          </>
+        )}
         <ResilientImage
           src={BAND_LOGO_IMAGE}
           alt={`Logo ${bandName}`}
-          className="w-full h-full object-contain select-none drop-shadow-[0_0_10px_rgba(255,255,255,0.75)] dark:drop-shadow-[0_0_14px_rgba(186,230,253,0.7)]"
+          className={`relative w-full h-full object-contain select-none ${
+            alternatingColorGlow
+              ? 'band-logo-alternate-emblem'
+              : 'drop-shadow-[0_0_10px_rgba(255,255,255,0.75)] dark:drop-shadow-[0_0_14px_rgba(186,230,253,0.7)]'
+          }`}
           fallbackLabel={bandName}
         />
       </div>

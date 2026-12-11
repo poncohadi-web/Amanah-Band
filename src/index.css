@@ -187,51 +187,18 @@
 }
 
 
-@keyframes bandTitleGlowPulse {
-  0%, 100% {
-    text-shadow:
-      0 0 6px rgba(96, 165, 250, 0.35),
-      0 0 14px rgba(147, 197, 253, 0.45);
-  }
-  50% {
-    text-shadow:
-      0 0 10px rgba(59, 130, 246, 0.55),
-      0 0 22px rgba(191, 219, 254, 0.85);
-  }
+@property --band-conic-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
 }
 
-@keyframes bandHeroLightSweep {
-  0%, 100% {
-    background-position: 0% 50%;
-    filter:
-      brightness(1.12)
-      drop-shadow(0 0 6px rgba(255, 255, 255, 0.92))
-      drop-shadow(0 0 16px rgba(56, 189, 248, 0.95))
-      drop-shadow(0 0 30px rgba(14, 165, 233, 0.82));
+@keyframes bandConicShimmerSpin {
+  from {
+    --band-conic-angle: 0deg;
   }
-  25% {
-    background-position: 50% 50%;
-    filter:
-      brightness(1.15)
-      drop-shadow(0 0 8px rgba(255, 255, 255, 0.95))
-      drop-shadow(0 0 18px rgba(186, 230, 253, 0.78))
-      drop-shadow(0 0 26px rgba(251, 146, 60, 0.6));
-  }
-  50% {
-    background-position: 100% 50%;
-    filter:
-      brightness(1.12)
-      drop-shadow(0 0 6px rgba(255, 255, 255, 0.92))
-      drop-shadow(0 0 16px rgba(255, 107, 43, 0.95))
-      drop-shadow(0 0 30px rgba(249, 115, 22, 0.82));
-  }
-  75% {
-    background-position: 50% 50%;
-    filter:
-      brightness(1.15)
-      drop-shadow(0 0 8px rgba(255, 255, 255, 0.95))
-      drop-shadow(0 0 18px rgba(254, 215, 170, 0.78))
-      drop-shadow(0 0 26px rgba(56, 189, 248, 0.6));
+  to {
+    --band-conic-angle: 360deg;
   }
 }
 
@@ -240,7 +207,37 @@
   font-weight: 700;
   letter-spacing: -0.025em;
   word-spacing: 0.08em;
-  animation: bandTitleGlowPulse 3.2s ease-in-out infinite;
+  background-image: conic-gradient(
+    from var(--band-conic-angle) at 50% 50%,
+    #1d4ed8 0%,
+    #2563eb 16%,
+    #ffffff 25%,
+    #f97316 34%,
+    #ea580c 50%,
+    #fb923c 66%,
+    #ffffff 75%,
+    #38bdf8 84%,
+    #1d4ed8 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: bandConicShimmerSpin 3s linear infinite;
+}
+
+.dark .band-name-cinzel-light {
+  background-image: conic-gradient(
+    from var(--band-conic-angle) at 50% 50%,
+    #38bdf8 0%,
+    #60a5fa 16%,
+    #ffffff 25%,
+    #fb923c 34%,
+    #ff6b2b 50%,
+    #ff8a4c 66%,
+    #ffffff 75%,
+    #7dd3fc 84%,
+    #38bdf8 100%
+  );
 }
 
 .member-name-cinzel {
@@ -253,23 +250,23 @@
   font-weight: 700;
   letter-spacing: -0.03em;
   word-spacing: 0.09em;
-  background-image: linear-gradient(
-    110deg,
+  background-image: conic-gradient(
+    from var(--band-conic-angle) at 50% 50%,
     #38bdf8 0%,
-    #e0f2fe 16%,
-    #ffffff 28%,
-    #60a5fa 42%,
-    #fed7aa 58%,
-    #ffffff 70%,
-    #fb923c 84%,
-    #ff6b2b 100%
+    #60a5fa 16%,
+    #ffffff 25%,
+    #fb923c 34%,
+    #ff6b2b 50%,
+    #ff8a4c 66%,
+    #ffffff 75%,
+    #7dd3fc 84%,
+    #38bdf8 100%
   );
-  background-size: 240% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  animation: bandHeroLightSweep 3.2s ease-in-out infinite;
-  will-change: background-position, filter;
+  filter: drop-shadow(0 2px 6px rgba(2, 6, 23, 0.8));
+  animation: bandConicShimmerSpin 3s linear infinite;
 }
 
 
@@ -307,12 +304,12 @@
   will-change: clip-path, transform, opacity;
 }
 
-.slogan-thin-black-outline {
+.slogan-thin-gray-outline {
   paint-order: stroke fill;
-  -webkit-text-stroke: 0.75px rgba(0, 0, 0, 0.92);
+  -webkit-text-stroke: 0.7px rgba(156, 163, 175, 0.92);
   text-shadow:
-    0 0 2px rgba(0, 0, 0, 0.85),
-    0 1px 3px rgba(0, 0, 0, 0.9);
+    0 0 1.5px rgba(156, 163, 175, 0.45),
+    0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
 @keyframes sloganStarSpinCw {
@@ -556,6 +553,11 @@
     clip-path: none !important;
     transform: none !important;
     opacity: 1 !important;
+  }
+
+  .band-name-cinzel-light,
+  .band-hero-cinzel-light {
+    --band-conic-angle: 35deg;
   }
 
   .slogan-flash-glow,

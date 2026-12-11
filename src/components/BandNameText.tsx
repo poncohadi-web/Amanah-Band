@@ -12,7 +12,7 @@ export function BandNameText({ name }: BandNameTextProps) {
   return (
     <>
       {name.slice(0, idx)}
-      <span className="text-[1.45em] leading-none">{name[idx]}</span>
+      <span className="text-[1.45em] leading-none -mr-[0.04em]">{name[idx]}</span>
       {name.slice(idx + 1)}
     </>
   );

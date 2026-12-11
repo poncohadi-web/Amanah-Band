@@ -51,7 +51,7 @@ const CATEGORY_TEXT: Record<ScheduleEvent['category'], string> = {
 };
 
 const SLOGAN_ACCENT_CLASS =
-  'font-cinzel text-[11px] sm:text-[12px] font-bold text-[#60A5FA] slogan-thin-white-outline';
+  'font-cinzel text-[11px] sm:text-[12px] font-bold text-[#60A5FA] slogan-thin-black-outline';
 
 function renderPunctuationWithWhiteParens(text: string) {
   if (!text || (!text.includes('(') && !text.includes(')') && !text.includes('<') && !text.includes('>'))) {
@@ -412,13 +412,13 @@ export function OverviewView({
                 {bandProfile.genre} · Aktif sejak {bandProfile.formedYear}
               </p>
               <div className="inline-flex flex-col items-center text-center max-w-full">
-                <h2 className="inline-block text-2xl sm:text-3xl font-bold tracking-wide mt-1.5 pt-0.5 text-balance band-hero-cinzel-light">
+                <h2 className="inline-block text-2xl sm:text-3xl font-bold tracking-[-0.03em] mt-1.5 pt-0.5 text-balance band-hero-cinzel-light">
                   <BandNameText name={bandProfile.name} />
                 </h2>
                 <div className="text-[9.5px] sm:text-[10.5px] text-slate-200 mt-1 leading-snug max-w-xl inline-flex items-center justify-center gap-1.5">
                   <SloganFivePointStar />
                   <div className="relative inline-block max-w-full align-bottom">
-                    <div className="font-medium text-[#FF7A38] slogan-thin-white-outline slogan-wipe-ltr">
+                    <div className="font-medium text-[#FF7A38] slogan-thin-black-outline slogan-wipe-ltr">
                       {renderFormattedSlogan(
                         bandProfile.slogan || 'Alunan Melodi Autentik, Nuansa Akhlak & Hati',
                       )}

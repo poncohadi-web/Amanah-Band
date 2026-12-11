@@ -287,7 +287,7 @@ export function OverviewView({
     <div className="space-y-6">
       {/* Studio Split Showcase */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-7 relative overflow-hidden rounded-xl border border-white/55 dark:border-white/15 bg-slate-900/80 backdrop-blur-xl shadow-[0_8px_28px_rgba(15,23,42,0.12)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45)] min-h-[260px] lg:min-h-[300px]">
+        <div className="lg:col-span-7 relative overflow-hidden rounded-xl border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45)] bg-slate-900/80 backdrop-blur-xl min-h-[260px] lg:min-h-[300px]">
           <ResilientImage
             src="/src/assets/images/amanah_band_profile_1796394400821.jpg"
             alt={`Foto ${bandProfile.name}`}
@@ -447,7 +447,7 @@ export function OverviewView({
               aria-label={`Edit profil ${bandProfile.name}`}
               className="self-start sm:self-end rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
             >
-              <AnimatedBandLogo bandName={bandProfile.name} size="md" alternatingColorGlow />
+              <AnimatedBandLogo bandName={bandProfile.name} size="md" />
             </button>
           </div>
         </div>

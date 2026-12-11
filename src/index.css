@@ -160,93 +160,32 @@
   will-change: transform, opacity;
 }
 
-@keyframes bandLogoColorAlternateGlow {
+@keyframes bandLogoNeonPulse {
   0%, 100% {
     filter:
-      brightness(1.12)
-      saturate(1.22)
-      drop-shadow(0 0 6px rgba(255, 255, 255, 0.9))
-      drop-shadow(0 0 16px rgba(56, 189, 248, 0.95))
-      drop-shadow(-6px 0 24px rgba(14, 165, 233, 0.85));
-  }
-  25% {
-    filter:
-      brightness(1.04)
-      saturate(1.1)
-      drop-shadow(0 0 5px rgba(255, 255, 255, 0.7))
-      drop-shadow(0 0 10px rgba(186, 230, 253, 0.5));
+      brightness(1.06)
+      drop-shadow(0 0 1px rgba(255, 255, 255, 0.98))
+      drop-shadow(0 0 2.5px rgba(224, 242, 254, 0.95))
+      drop-shadow(-1.5px 0 5px rgba(56, 189, 248, 0.9))
+      drop-shadow(1.5px 0 5px rgba(255, 107, 43, 0.85))
+      drop-shadow(0 0 12px rgba(56, 189, 248, 0.6));
   }
   50% {
     filter:
       brightness(1.12)
-      saturate(1.24)
-      drop-shadow(0 0 6px rgba(255, 255, 255, 0.9))
-      drop-shadow(0 0 16px rgba(255, 107, 43, 0.95))
-      drop-shadow(6px 0 24px rgba(249, 115, 22, 0.85));
-  }
-  75% {
-    filter:
-      brightness(1.04)
-      saturate(1.1)
-      drop-shadow(0 0 5px rgba(255, 255, 255, 0.7))
-      drop-shadow(0 0 10px rgba(254, 215, 170, 0.5));
+      drop-shadow(0 0 1.3px rgba(255, 255, 255, 1))
+      drop-shadow(0 0 3px rgba(255, 255, 255, 0.96))
+      drop-shadow(-2px 0 7px rgba(56, 189, 248, 0.95))
+      drop-shadow(2px 0 7px rgba(255, 107, 43, 0.95))
+      drop-shadow(0 0 16px rgba(255, 107, 43, 0.68));
   }
 }
 
-@keyframes bandLogoZoneCyan {
-  0%, 100% {
-    opacity: 0.95;
-    transform: scale(1.08);
-  }
-  45%, 60% {
-    opacity: 0.14;
-    transform: scale(0.88);
-  }
-}
-
-@keyframes bandLogoZoneOrange {
-  0%, 10% {
-    opacity: 0.14;
-    transform: scale(0.88);
-  }
-  50% {
-    opacity: 0.95;
-    transform: scale(1.08);
-  }
-  90%, 100% {
-    opacity: 0.14;
-    transform: scale(0.88);
-  }
-}
-
-.band-logo-alternate-emblem {
-  animation: bandLogoColorAlternateGlow 3.2s ease-in-out infinite;
+.band-logo-neon-outline {
+  animation: bandLogoNeonPulse 3.2s ease-in-out infinite;
   will-change: filter;
 }
 
-.band-logo-zone-cyan {
-  background: radial-gradient(
-    circle,
-    rgba(224, 242, 254, 0.95) 0%,
-    rgba(56, 189, 248, 0.85) 38%,
-    rgba(14, 165, 233, 0.45) 64%,
-    transparent 80%
-  );
-  animation: bandLogoZoneCyan 3.2s ease-in-out infinite;
-  will-change: transform, opacity;
-}
-
-.band-logo-zone-orange {
-  background: radial-gradient(
-    circle,
-    rgba(255, 237, 213, 0.95) 0%,
-    rgba(255, 107, 43, 0.85) 38%,
-    rgba(249, 115, 22, 0.45) 64%,
-    transparent 80%
-  );
-  animation: bandLogoZoneOrange 3.2s ease-in-out infinite;
-  will-change: transform, opacity;
-}
 
 @keyframes bandTitleGlowPulse {
   0%, 100% {
@@ -332,6 +271,7 @@
   animation: bandHeroLightSweep 3.2s ease-in-out infinite;
   will-change: background-position, filter;
 }
+
 
 @keyframes sloganWipeLtr {
   0% {
@@ -601,6 +541,8 @@
   animation: stageLightOffB 2.2s ease-in-out infinite;
   will-change: opacity;
 }
+
+
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

@@ -240,9 +240,47 @@
   );
 }
 
+@keyframes memberNameWhiteLight {
+  0% {
+    background-position: 115% 0%;
+  }
+  100% {
+    background-position: -15% 0%;
+  }
+}
+
 .member-name-cinzel {
   font-family: var(--font-cinzel);
   font-weight: 700;
+  background-image: linear-gradient(
+    108deg,
+    #1e3a8a 0%,
+    #1e3a8a 38%,
+    #60a5fa 45%,
+    #ffffff 50%,
+    #60a5fa 55%,
+    #1e3a8a 62%,
+    #1e3a8a 100%
+  );
+  background-size: 260% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: memberNameWhiteLight 3s ease-in-out infinite;
+  will-change: background-position;
+}
+
+.dark .member-name-cinzel {
+  background-image: linear-gradient(
+    108deg,
+    #60a5fa 0%,
+    #60a5fa 38%,
+    #bae6fd 45%,
+    #ffffff 50%,
+    #bae6fd 55%,
+    #60a5fa 62%,
+    #60a5fa 100%
+  );
 }
 
 .band-hero-cinzel-light {
@@ -558,6 +596,10 @@
   .band-name-cinzel-light,
   .band-hero-cinzel-light {
     --band-conic-angle: 35deg;
+  }
+
+  .member-name-cinzel {
+    background-position: 0% 0% !important;
   }
 
   .slogan-flash-glow,

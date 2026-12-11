@@ -34,14 +34,14 @@ export const INITIAL_BAND_PROFILE: BandProfile = {
 
 export const INITIAL_MEMBERS: BandMember[] = [
   {
-    id: 'm1',
-    name: 'Ponco Hadi Mulyono',
-    role: 'Guitarist/Song Writer',
-    instrument: 'Guitar',
-    phone: '0812-1895-4746',
+    id: 'm4',
+    name: 'Budi Utama',
+    role: 'Bassist',
+    instrument: 'Bass',
+    phone: '0813-7378-8476',
     status: 'active',
     splitPct: 0,
-    avatarUrl: '/assets/aistudio/2_3e41600c.png',
+    avatarUrl: '/assets/aistudio/4_d43d0b9d.png',
   },
   {
     id: 'm2',
@@ -64,14 +64,14 @@ export const INITIAL_MEMBERS: BandMember[] = [
     avatarUrl: '/assets/aistudio/3_d76280c7.png',
   },
   {
-    id: 'm4',
-    name: 'Budi Utama',
-    role: 'Bassist',
-    instrument: 'Bass',
-    phone: '0813-7378-8476',
+    id: 'm1',
+    name: 'Ponco Hadi Mulyono',
+    role: 'Guitarist/Song Writer',
+    instrument: 'Guitar',
+    phone: '0812-1895-4746',
     status: 'active',
     splitPct: 0,
-    avatarUrl: '/assets/aistudio/4_d43d0b9d.png',
+    avatarUrl: '/assets/aistudio/2_3e41600c.png',
   },
 ];
 

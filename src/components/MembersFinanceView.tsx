@@ -91,7 +91,7 @@ export function MembersFinanceView({
               Formasi Personel ({members.length})
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-              Pembagian peran panggung, kontak darurat, dan persentase bagi hasil.
+              Pembagian peran panggung, instrumen, dan kontak personel.
             </p>
           </div>
           <button
@@ -135,8 +135,7 @@ export function MembersFinanceView({
               <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                 <div>
                   <div className="text-xs text-slate-600 dark:text-slate-300">
-                    {member.status === 'active' ? 'Personel Tetap' : 'Session Player'} ·{' '}
-                    <span className="font-mono tabular-nums">{member.splitPct}%</span>
+                    {member.status === 'active' ? 'Personel Tetap' : 'Session Player'}
                   </div>
                   <h3 className="text-base font-bold text-[#1E3A8A] dark:text-[#60A5FA] mt-0.5 leading-snug member-name-cinzel">
                     {member.name}
@@ -515,7 +514,6 @@ function MemberFormModal({
   const [instrument, setInstrument] = useState(initial?.instrument ?? '');
   const [phone, setPhone] = useState(initial?.phone ?? '');
   const [status, setStatus] = useState<MemberStatus>(initial?.status ?? 'session');
-  const [splitPct, setSplitPct] = useState(String(initial?.splitPct ?? 15));
   const [avatarUrl, setAvatarUrl] = useState(initial?.avatarUrl ?? '');
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -542,7 +540,7 @@ function MemberFormModal({
       instrument: instrument.trim(),
       phone: phone.trim(),
       status,
-      splitPct: Math.max(0, Math.min(100, Number(splitPct) || 0)),
+      splitPct: initial?.splitPct ?? 0,
       avatarUrl: avatarUrl.trim(),
     });
   };
@@ -690,7 +688,7 @@ function MemberFormModal({
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="flex items-center gap-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
                 <Smartphone
@@ -721,20 +719,6 @@ function MemberFormModal({
                 <option value="active">Tetap</option>
                 <option value="session">Session</option>
               </select>
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
-                Split (%)
-              </label>
-              <input
-                type="number"
-                min={0}
-                max={100}
-                required
-                value={splitPct}
-                onChange={(e) => setSplitPct(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
             </div>
           </div>
 

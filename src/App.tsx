@@ -453,6 +453,9 @@ export default function App() {
       const membersNewOvalPhotosSynced = window.localStorage.getItem(
         'ruangband_members_oval_photos_v21',
       );
+      const swapPoncoBudiSynced = window.localStorage.getItem(
+        'ruangband_members_swap_ponco_budi_v22',
+      );
       const needsMemberSync =
         !lineupSynced ||
         !arifUploadedSynced ||
@@ -476,7 +479,8 @@ export default function App() {
         !arifBalancedSynced ||
         !arifRevertSynced ||
         !poncoNewPhotoSynced ||
-        !membersNewOvalPhotosSynced
+        !membersNewOvalPhotosSynced ||
+        !swapPoncoBudiSynced
       ) {
         window.localStorage.setItem('ruangband_amanah_lineup_v1', '1');
         window.localStorage.setItem('ruangband_arif_uploaded_v3', '1');
@@ -498,6 +502,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_arif_revert_v19', '1');
         window.localStorage.setItem('ruangband_ponco_new_photo_v20', '1');
         window.localStorage.setItem('ruangband_members_oval_photos_v21', '1');
+        window.localStorage.setItem('ruangband_members_swap_ponco_budi_v22', '1');
 
         const newPoncoPhoto = '/assets/aistudio/2_3e41600c.png';
         const newArifPhoto = '/assets/aistudio/1_02fba840.png';
@@ -565,10 +570,11 @@ export default function App() {
           !arifBalancedSynced ||
           !arifRevertSynced ||
           !poncoNewPhotoSynced ||
-          !membersNewOvalPhotosSynced
+          !membersNewOvalPhotosSynced ||
+          !swapPoncoBudiSynced
         ) {
-          setMembers((prev) =>
-            prev.map((member) => {
+          setMembers((prev) => {
+            const updated = prev.map((member) => {
               const lower = member.name.toLowerCase();
               if (!membersNoLogoSynced) {
                 if (lower.includes('ponco')) return { ...member, avatarUrl: newPoncoPhoto };
@@ -589,8 +595,20 @@ export default function App() {
               }
               const upgraded = hdUpgradeMap[member.avatarUrl];
               return upgraded ? { ...member, avatarUrl: upgraded } : member;
-            }),
-          );
+            });
+
+            if (!swapPoncoBudiSynced) {
+              const poncoIdx = updated.findIndex((m) => m.name.toLowerCase().includes('ponco'));
+              const budiIdx = updated.findIndex((m) => m.name.toLowerCase().includes('budi'));
+              if (poncoIdx !== -1 && budiIdx !== -1 && poncoIdx !== budiIdx) {
+                const temp = updated[poncoIdx];
+                updated[poncoIdx] = updated[budiIdx];
+                updated[budiIdx] = temp;
+              }
+            }
+
+            return updated;
+          });
         }
 
         const removedUploadedPhotos = new Set([

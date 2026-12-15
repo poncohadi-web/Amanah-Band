@@ -782,11 +782,6 @@ export function OverviewView({
                   </div>
                   <div className="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
                     <EventStatusText status={ev.status} />
-                    {ev.amount !== 0 && (
-                      <span className="text-xs font-mono tabular-nums text-slate-700 dark:text-slate-200">
-                        {formatRupiah(ev.amount)}
-                      </span>
-                    )}
                   </div>
                 </div>
               ))}

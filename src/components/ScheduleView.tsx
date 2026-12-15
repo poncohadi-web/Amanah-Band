@@ -17,7 +17,7 @@ import {
   ScheduleEvent,
   Setlist,
 } from '../types/band';
-import { formatDateId, formatRupiah } from '../utils/formatters';
+import { formatDateId } from '../utils/formatters';
 import { EventStatusText } from './StatusLabel';
 
 interface ScheduleViewProps {
@@ -201,7 +201,6 @@ export function ScheduleView({
                   <th className="py-3 px-4 whitespace-nowrap">Kategori</th>
                   <th className="py-3 px-4 whitespace-nowrap">Status</th>
                   <th className="py-3 px-4 whitespace-nowrap">Kehadiran</th>
-                  <th className="py-3 px-4 text-right whitespace-nowrap">Honor / Biaya</th>
                   <th className="py-3 px-4 text-right whitespace-nowrap">Aksi</th>
                 </tr>
               </thead>
@@ -245,17 +244,6 @@ export function ScheduleView({
                         {ev.attendeeIds.filter((id) => members.some((m) => m.id === id)).length}/
                         {members.length}
                       </span>
-                    </td>
-                    <td
-                      className={`py-3 px-4 text-right font-mono tabular-nums text-xs font-medium whitespace-nowrap ${
-                        ev.amount > 0
-                          ? 'text-emerald-700 dark:text-emerald-400'
-                          : ev.amount < 0
-                            ? 'text-slate-700 dark:text-slate-200'
-                            : 'text-slate-500 dark:text-slate-400'
-                      }`}
-                    >
-                      {ev.amount === 0 ? '-' : formatRupiah(ev.amount)}
                     </td>
                     <td
                       className="py-3 px-4 text-right whitespace-nowrap"
@@ -317,7 +305,7 @@ export function ScheduleView({
             </div>
 
             <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-              <div className="grid grid-cols-2 gap-4 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
                 <div>
                   <div className="text-xs text-slate-600 dark:text-slate-300">Lokasi / Venue</div>
                   <div className="font-medium text-slate-900 dark:text-slate-100 mt-0.5">
@@ -339,14 +327,6 @@ export function ScheduleView({
                     {selectedEvent.soundcheckTime
                       ? ` · Soundcheck ${selectedEvent.soundcheckTime}`
                       : ''}
-                  </div>
-                </div>
-                <div>
-                  <div className="text-xs text-slate-600 dark:text-slate-300">
-                    {selectedEvent.amount >= 0 ? 'Honorarium' : 'Biaya Produksi / Studio'}
-                  </div>
-                  <div className="font-mono tabular-nums font-semibold text-slate-900 dark:text-slate-100 mt-0.5">
-                    {formatRupiah(selectedEvent.amount)}
                   </div>
                 </div>
               </div>
@@ -475,7 +455,6 @@ function ScheduleFormModal({
   const [soundcheckTime, setSoundcheckTime] = useState(initial?.soundcheckTime ?? '');
   const [venue, setVenue] = useState(initial?.venue ?? '');
   const [status, setStatus] = useState<EventStatus>(initial?.status ?? 'confirmed');
-  const [amount, setAmount] = useState(String(initial?.amount ?? 0));
   const [setlistId, setSetlistId] = useState(initial?.setlistId ?? '');
   const [notes, setNotes] = useState(initial?.notes ?? '');
 
@@ -489,7 +468,7 @@ function ScheduleFormModal({
       soundcheckTime: soundcheckTime.trim() || undefined,
       venue: venue.trim(),
       status,
-      amount: Number(amount) || 0,
+      amount: initial?.amount ?? 0,
       notes: notes.trim(),
       attendeeIds: initial?.attendeeIds ?? members.map((m) => m.id),
       setlistId: setlistId || undefined,
@@ -638,35 +617,22 @@ function ScheduleFormModal({
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
-                Honorarium (+) atau Biaya (-) dalam Rp
-              </label>
-              <input
-                type="number"
-                value={amount}
-                onChange={(e) => setAmount(e.target.value)}
-                className="w-full px-3 py-2 text-sm font-mono tabular-nums rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
-                Setlist yang Dipakai
-              </label>
-              <select
-                value={setlistId}
-                onChange={(e) => setSetlistId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              >
-                <option value="">Tidak dipilih</option>
-                {setlists.map((sl) => (
-                  <option key={sl.id} value={sl.id}>
-                    {sl.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">
+              Setlist yang Dipakai
+            </label>
+            <select
+              value={setlistId}
+              onChange={(e) => setSetlistId(e.target.value)}
+              className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+            >
+              <option value="">Tidak dipilih</option>
+              {setlists.map((sl) => (
+                <option key={sl.id} value={sl.id}>
+                  {sl.name}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div>

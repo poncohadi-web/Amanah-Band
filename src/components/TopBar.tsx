@@ -150,7 +150,10 @@ export function TopBar({
             </button>
           ))}
 
-        {(activeSection !== 'members' || Boolean(currentUser)) && (
+        {((activeSection !== 'members' &&
+          activeSection !== 'documentation' &&
+          activeSection !== 'videos') ||
+          Boolean(currentUser)) && (
           <button
             type="button"
             onClick={onPrimaryAction}

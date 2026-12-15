@@ -1,8 +1,11 @@
+import { User } from 'firebase/auth';
 import {
   Edit2,
   ExternalLink,
   FileVideo,
   Film,
+  Lock,
+  LogIn,
   Play,
   Search,
   Trash2,
@@ -25,6 +28,9 @@ interface VideoGalleryViewProps {
   onDeleteVideo: (video: VideoItem) => void;
   sessionVideoUrls: Record<string, string>;
   modalTriggerCount: number;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
 }
 
 const CATEGORY_LABELS: Record<'all' | DocumentationCategory, string> = {
@@ -85,6 +91,9 @@ export function VideoGalleryView({
   onDeleteVideo,
   sessionVideoUrls,
   modalTriggerCount,
+  currentUser,
+  isSigningIn,
+  onSignIn,
 }: VideoGalleryViewProps) {
   const [filterCat, setFilterCat] = useState<'all' | DocumentationCategory>('all');
   const [sourceFilter, setSourceFilter] = useState<'all' | VideoSourceType>('all');
@@ -96,8 +105,10 @@ export function VideoGalleryView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    setEditingVideo(null);
-    setIsFormOpen(true);
+    if (currentUser) {
+      setEditingVideo(null);
+      setIsFormOpen(true);
+    }
   }
 
   const filtered = useMemo(() => {
@@ -149,17 +160,29 @@ export function VideoGalleryView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingVideo(null);
-            setIsFormOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 backdrop-blur-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-        >
-          <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Upload Video</span>
-        </button>
+        {currentUser ? (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingVideo(null);
+              setIsFormOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 backdrop-blur-sm text-white transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Upload Video</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onSignIn}
+            disabled={isSigningIn}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+          >
+            <Lock className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Video'}</span>
+          </button>
+        )}
       </section>
 
       {/* Filter & Search Toolbar */}
@@ -221,17 +244,29 @@ export function VideoGalleryView({
               ? 'Belum ada video yang diupload. Tambahkan link video dari kanal YouTube atau upload file video langsung dari perangkat Anda.'
               : 'Belum ada video yang sesuai dengan filter pencarian.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingVideo(null);
-              setIsFormOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 backdrop-blur-sm text-white transition-colors whitespace-nowrap"
-          >
-            <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Upload Video Sekarang</span>
-          </button>
+          {currentUser ? (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingVideo(null);
+                setIsFormOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 backdrop-blur-sm text-white transition-colors whitespace-nowrap"
+            >
+              <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Upload Video Sekarang</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSignIn}
+              disabled={isSigningIn}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Video'}</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -240,6 +275,7 @@ export function VideoGalleryView({
               key={item.id}
               item={item}
               sessionVideoUrls={sessionVideoUrls}
+              canManage={Boolean(currentUser)}
               onPlay={() => setActiveVideoId(item.id)}
               onEdit={() => {
                 setEditingVideo(item);
@@ -264,7 +300,7 @@ export function VideoGalleryView({
       )}
 
       {/* Upload / Edit Video Modal */}
-      {isFormOpen && (
+      {isFormOpen && currentUser && (
         <VideoFormModal
           initial={editingVideo}
           onClose={() => {
@@ -289,12 +325,14 @@ export function VideoGalleryView({
 function VideoCard({
   item,
   sessionVideoUrls,
+  canManage,
   onPlay,
   onEdit,
   onDelete,
 }: {
   item: VideoItem;
   sessionVideoUrls: Record<string, string>;
+  canManage: boolean;
   onPlay: () => void;
   onEdit: () => void;
   onDelete: () => void;
@@ -409,24 +447,26 @@ function VideoCard({
             )}
           </div>
 
-          <div className="inline-flex items-center gap-1 shrink-0">
-            <button
-              type="button"
-              onClick={onEdit}
-              className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-              aria-label={`Edit ${item.title}`}
-            >
-              <Edit2 className="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={onDelete}
-              className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-              aria-label={`Hapus ${item.title}`}
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          </div>
+          {canManage && (
+            <div className="inline-flex items-center gap-1 shrink-0">
+              <button
+                type="button"
+                onClick={onEdit}
+                className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                aria-label={`Edit ${item.title}`}
+              >
+                <Edit2 className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={onDelete}
+                className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                aria-label={`Hapus ${item.title}`}
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </article>

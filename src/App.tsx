@@ -1277,9 +1277,17 @@ export default function App() {
         setFinanceTrigger((c) => c + 1);
       }
     } else if (activeSection === 'documentation') {
-      setDocumentationTrigger((c) => c + 1);
+      if (currentUser) {
+        setDocumentationTrigger((c) => c + 1);
+      } else {
+        handleOpenLoginModal();
+      }
     } else if (activeSection === 'videos') {
-      setVideoTrigger((c) => c + 1);
+      if (currentUser) {
+        setVideoTrigger((c) => c + 1);
+      } else {
+        handleOpenLoginModal();
+      }
     }
   };
 
@@ -1480,24 +1488,30 @@ export default function App() {
           {activeSection === 'documentation' && (
             <DocumentationView
               photos={documentationPhotos}
-              onAddPhotos={(items) =>
+              onAddPhotos={(items) => {
+                if (!currentUser) return;
                 setDocumentationPhotos((prev) => [
                   ...items.map((item, idx) => ({
                     ...item,
                     id: `doc-${Date.now()}-${idx}`,
                   })),
                   ...prev,
-                ])
-              }
-              onUpdatePhoto={(updated) =>
+                ]);
+              }}
+              onUpdatePhoto={(updated) => {
+                if (!currentUser) return;
                 setDocumentationPhotos((prev) =>
                   prev.map((item) => (item.id === updated.id ? updated : item)),
-                )
-              }
-              onDeletePhoto={(id) =>
-                setDocumentationPhotos((prev) => prev.filter((item) => item.id !== id))
-              }
+                );
+              }}
+              onDeletePhoto={(id) => {
+                if (!currentUser) return;
+                setDocumentationPhotos((prev) => prev.filter((item) => item.id !== id));
+              }}
               modalTriggerCount={documentationTrigger}
+              currentUser={currentUser}
+              isSigningIn={isSigningIn}
+              onSignIn={handleOpenLoginModal}
             />
           )}
 
@@ -1506,12 +1520,14 @@ export default function App() {
               videos={videos}
               sessionVideoUrls={sessionVideoUrls}
               onAddVideo={(video, sessionObjectUrl) => {
+                if (!currentUser) return;
                 setVideos((prev) => [video, ...prev]);
                 if (sessionObjectUrl) {
                   setSessionVideoUrls((prev) => ({ ...prev, [video.id]: sessionObjectUrl }));
                 }
               }}
               onUpdateVideo={(updated, sessionObjectUrl) => {
+                if (!currentUser) return;
                 setVideos((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
                 if (sessionObjectUrl) {
                   setSessionVideoUrls((prev) => {
@@ -1529,6 +1545,7 @@ export default function App() {
                 }
               }}
               onDeleteVideo={(video) => {
+                if (!currentUser) return;
                 setVideos((prev) => prev.filter((v) => v.id !== video.id));
                 setSessionVideoUrls((prev) => {
                   if (!prev[video.id]) return prev;
@@ -1542,6 +1559,9 @@ export default function App() {
                 }
               }}
               modalTriggerCount={videoTrigger}
+              currentUser={currentUser}
+              isSigningIn={isSigningIn}
+              onSignIn={handleOpenLoginModal}
             />
           )}
         </main>

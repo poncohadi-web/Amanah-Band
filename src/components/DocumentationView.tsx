@@ -1,9 +1,12 @@
+import { User } from 'firebase/auth';
 import {
   Camera,
   ChevronLeft,
   ChevronRight,
   Edit2,
   ImagePlus,
+  Lock,
+  LogIn,
   Search,
   Trash2,
   Upload,
@@ -20,6 +23,9 @@ interface DocumentationViewProps {
   onUpdatePhoto: (item: DocumentationPhoto) => void;
   onDeletePhoto: (id: string) => void;
   modalTriggerCount: number;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
 }
 
 const CATEGORY_LABELS: Record<'all' | DocumentationCategory, string> = {
@@ -36,6 +42,9 @@ export function DocumentationView({
   onUpdatePhoto,
   onDeletePhoto,
   modalTriggerCount,
+  currentUser,
+  isSigningIn,
+  onSignIn,
 }: DocumentationViewProps) {
   const [filterCat, setFilterCat] = useState<'all' | DocumentationCategory>('all');
   const [search, setSearch] = useState('');
@@ -46,8 +55,10 @@ export function DocumentationView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    setEditingPhoto(null);
-    setIsFormOpen(true);
+    if (currentUser) {
+      setEditingPhoto(null);
+      setIsFormOpen(true);
+    }
   }
 
   const filtered = useMemo(() => {
@@ -104,17 +115,29 @@ export function DocumentationView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setEditingPhoto(null);
-            setIsFormOpen(true);
-          }}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white shadow-sm backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-        >
-          <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>Upload Foto</span>
-        </button>
+        {currentUser ? (
+          <button
+            type="button"
+            onClick={() => {
+              setEditingPhoto(null);
+              setIsFormOpen(true);
+            }}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white shadow-sm backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+          >
+            <Upload className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>Upload Foto</span>
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={onSignIn}
+            disabled={isSigningIn}
+            className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
+          >
+            <Lock className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
+            <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Foto'}</span>
+          </button>
+        )}
       </section>
 
       {/* Filter & Search Toolbar */}
@@ -163,17 +186,29 @@ export function DocumentationView({
               ? 'Belum ada foto dokumentasi. Upload foto manggung, latihan, atau backstage untuk mulai mengarsipkan momen band.'
               : 'Belum ada foto dokumentasi yang sesuai dengan filter pencarian.'}
           </p>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingPhoto(null);
-              setIsFormOpen(true);
-            }}
-            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white backdrop-blur-sm transition-colors whitespace-nowrap"
-          >
-            <ImagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>Upload Foto Dokumentasi</span>
-          </button>
+          {currentUser ? (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingPhoto(null);
+                setIsFormOpen(true);
+              }}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 border border-white/25 text-white backdrop-blur-sm transition-colors whitespace-nowrap"
+            >
+              <ImagePlus className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>Upload Foto Dokumentasi</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onSignIn}
+              disabled={isSigningIn}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
+              <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Foto'}</span>
+            </button>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -230,30 +265,32 @@ export function DocumentationView({
                   >
                     Lihat Penuh
                   </button>
-                  <div className="inline-flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingPhoto(item);
-                        setIsFormOpen(true);
-                      }}
-                      className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-                      aria-label={`Edit ${item.title}`}
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onDeletePhoto(item.id);
-                        if (lightboxId === item.id) setLightboxId(null);
-                      }}
-                      className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-                      aria-label={`Hapus ${item.title}`}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
+                  {currentUser && (
+                    <div className="inline-flex items-center gap-1 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingPhoto(item);
+                          setIsFormOpen(true);
+                        }}
+                        className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                        aria-label={`Edit ${item.title}`}
+                      >
+                        <Edit2 className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onDeletePhoto(item.id);
+                          if (lightboxId === item.id) setLightboxId(null);
+                        }}
+                        className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                        aria-label={`Hapus ${item.title}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </article>
@@ -339,7 +376,7 @@ export function DocumentationView({
       )}
 
       {/* Upload / Edit Photo Modal */}
-      {isFormOpen && (
+      {isFormOpen && currentUser && (
         <DocumentationFormModal
           initial={editingPhoto}
           onClose={() => {

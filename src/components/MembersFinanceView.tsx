@@ -290,7 +290,7 @@ export function MembersFinanceView({
                   Saldo Kas & Buku Kas Band Terkunci
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Masuk dengan akun Google untuk melihat saldo kas, riwayat transaksi, serta mencatat pemasukan atau pengeluaran band.
+                  Masuk dengan akun gmail.com untuk melihat saldo kas, riwayat transaksi, serta mencatat pemasukan atau pengeluaran band.
                 </p>
               </div>
               <button
@@ -300,7 +300,7 @@ export function MembersFinanceView({
                 className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60"
               >
                 <LogIn className="w-4 h-4" aria-hidden="true" />
-                <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan Google'}</span>
+                <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan gmail.com'}</span>
               </button>
             </div>
           ) : finance.length === 0 ? (

@@ -12,13 +12,16 @@ service cloud.firestore {
     }
 
     function isVerified() {
-      return isSignedIn() && request.auth.token.email_verified == true;
+      return isSignedIn() &&
+        request.auth.token.email_verified == true &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower().matches('^[^@\\s]+@gmail\\.com$');
     }
 
     function isAdmin() {
       return isVerified() && (
         exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
-        request.auth.token.email == 'ponco.hadi@gmail.com'
+        request.auth.token.email.lower() == 'ponco.hadi@gmail.com'
       );
     }
 

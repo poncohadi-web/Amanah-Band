@@ -156,7 +156,7 @@ export function ScheduleView({
       ) : (
         <div className="p-3.5 rounded-xl border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
-            Masuk dengan akun Google agar semua personil dapat menambah, mengubah, dan menyinkronkan jadwal band secara bersama.
+            Masuk dengan akun gmail.com agar semua personil dapat menambah, mengubah, dan menyinkronkan jadwal band secara bersama.
           </p>
           <button
             type="button"
@@ -165,7 +165,7 @@ export function ScheduleView({
             className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
           >
             <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan Google'}</span>
+            <span>{isSigningIn ? 'Masuk...' : 'Masuk gmail.com'}</span>
           </button>
         </div>
       )}
@@ -526,7 +526,7 @@ function ScheduleFormModal({
           ) : (
             <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
-                Masuk dengan Google agar jadwal ini tersinkron ke perangkat seluruh personil Band.
+                Masuk dengan akun gmail.com agar jadwal ini tersinkron ke perangkat seluruh personil Band.
               </p>
               <button
                 type="button"
@@ -535,7 +535,7 @@ function ScheduleFormModal({
                 className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
               >
                 <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>{isSigningIn ? 'Masuk...' : 'Masuk Google'}</span>
+                <span>{isSigningIn ? 'Masuk...' : 'Masuk gmail.com'}</span>
               </button>
             </div>
           )}

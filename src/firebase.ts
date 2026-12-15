@@ -82,8 +82,17 @@ async function testConnection(): Promise<void> {
 
 void testConnection();
 
-export function signInWithGoogle(): Promise<UserCredential> {
-  return signInWithPopup(auth, googleProvider);
+export function isGmailAccount(email: string | null | undefined): boolean {
+  return typeof email === 'string' && /^[^@\s]+@gmail\.com$/i.test(email.trim());
+}
+
+export async function signInWithGoogle(): Promise<UserCredential> {
+  const credential = await signInWithPopup(auth, googleProvider);
+  if (!isGmailAccount(credential.user.email)) {
+    await signOut(auth);
+    throw new Error('NON_GMAIL_ACCOUNT');
+  }
+  return credential;
 }
 
 export function signOutBand(): Promise<void> {

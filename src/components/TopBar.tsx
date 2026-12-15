@@ -121,6 +121,7 @@ export function TopBar({
               type="button"
               onClick={onSignIn}
               disabled={isSigningIn}
+              title="Masuk menggunakan akun gmail.com"
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap disabled:opacity-60"
             >
               <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />

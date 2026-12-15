@@ -141,4 +141,12 @@ export const FIRESTORE_RULE_TEST_MATRIX: RuleTestCase[] = [
     expected: 'ALLOW',
     description: 'Signed-in verified band members can record valid cashbook entries.',
   },
+  {
+    id: 'non-gmail-deny-membership-create',
+    targetPath: '/bands/amanah/memberships/uid_nongmail',
+    operation: 'create',
+    actor: 'unverified_user',
+    expected: 'DENY',
+    description: 'Non-gmail.com accounts are rejected by isVerified() email domain check.',
+  },
 ];

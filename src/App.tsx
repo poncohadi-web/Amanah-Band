@@ -29,7 +29,7 @@ import {
   INITIAL_UPLOADED_PHOTOS,
   INITIAL_VIDEOS,
 } from './data/initialBandData';
-import { auth, signInWithGoogle, signOutBand } from './firebase';
+import { auth, isGmailAccount, signInWithGoogle, signOutBand } from './firebase';
 import {
   createSharedFinanceEntry,
   createSharedSchedule,
@@ -937,6 +937,7 @@ export default function App() {
   const [workspaceReadyUid, setWorkspaceReadyUid] = useState<string | null>(null);
   const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
   const [loginNoticeName, setLoginNoticeName] = useState<string | null>(null);
+  const [authNoticeError, setAuthNoticeError] = useState<string | null>(null);
 
   const bandProfileRef = useRef(bandProfile);
   bandProfileRef.current = bandProfile;
@@ -951,6 +952,14 @@ export default function App() {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      if (user && !isGmailAccount(user.email)) {
+        void signOutBand();
+        setCurrentUser(null);
+        setWorkspaceReadyUid(null);
+        setAuthReady(true);
+        setAuthNoticeError('Login hanya dapat menggunakan akun @gmail.com.');
+        return;
+      }
       setCurrentUser(user);
       setAuthReady(true);
       if (!user) {
@@ -1023,24 +1032,35 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [loginNoticeName]);
 
+  useEffect(() => {
+    if (!authNoticeError) return;
+    const timer = window.setTimeout(() => setAuthNoticeError(null), 5000);
+    return () => window.clearTimeout(timer);
+  }, [authNoticeError]);
+
   const handleSignIn = async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
+    setAuthNoticeError(null);
     try {
       const credential = await signInWithGoogle();
       const label =
         credential.user.displayName || credential.user.email || 'Personil Amanah Band';
       setLoginNoticeName(label);
     } catch (err: unknown) {
-      const code =
-        typeof err === 'object' && err !== null && 'code' in err
-          ? String((err as { code?: unknown }).code)
-          : '';
-      if (
-        code !== 'auth/popup-closed-by-user' &&
-        code !== 'auth/cancelled-popup-request'
-      ) {
-        console.error('Google sign-in error:', err);
+      if (err instanceof Error && err.message === 'NON_GMAIL_ACCOUNT') {
+        setAuthNoticeError('Login hanya diperbolehkan menggunakan akun @gmail.com.');
+      } else {
+        const code =
+          typeof err === 'object' && err !== null && 'code' in err
+            ? String((err as { code?: unknown }).code)
+            : '';
+        if (
+          code !== 'auth/popup-closed-by-user' &&
+          code !== 'auth/cancelled-popup-request'
+        ) {
+          console.error('Google sign-in error:', err);
+        }
       }
     } finally {
       setIsSigningIn(false);
@@ -1050,6 +1070,7 @@ export default function App() {
   const handleSignOut = async () => {
     try {
       setLoginNoticeName(null);
+      setAuthNoticeError(null);
       await signOutBand();
     } catch (err) {
       console.error('Sign-out error:', err);
@@ -1424,6 +1445,26 @@ export default function App() {
             onClick={() => setLoginNoticeName(null)}
             aria-label="Tutup notifikasi masuk"
             className="p-1 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200/50 dark:hover:bg-emerald-800/50 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {authNoticeError && (
+        <div
+          role="alert"
+          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-red-500/45 bg-red-50/95 dark:bg-red-950/90 backdrop-blur-xl px-4 py-3 shadow-lg flex items-center gap-3 text-red-900 dark:text-red-100"
+        >
+          <div className="min-w-0 flex-1 text-xs sm:text-sm">
+            <div className="font-semibold">Akun Tidak Diizinkan</div>
+            <div className="text-red-800 dark:text-red-200">{authNoticeError}</div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAuthNoticeError(null)}
+            aria-label="Tutup peringatan login"
+            className="p-1 rounded-md text-red-700 dark:text-red-300 hover:bg-red-200/50 dark:hover:bg-red-800/50 transition-colors"
           >
             <X className="w-4 h-4" />
           </button>

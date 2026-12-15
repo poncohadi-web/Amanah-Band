@@ -1,0 +1,363 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        request.auth.token.email == 'ponco.hadi@gmail.com'
+      );
+    }
+
+    function isBandMember(bandId) {
+      return isVerified() && (
+        exists(/databases/$(database)/documents/bands/$(bandId)/memberships/$(request.auth.uid)) ||
+        isAdmin()
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[A-Za-z0-9_-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // ===============================================================
+    // Schema Validators (matched 1:1 with firebase-blueprint.json)
+    // ===============================================================
+
+    function isValidBandProfile(data) {
+      return data.keys().hasAll([
+          'bandId',
+          'name',
+          'genre',
+          'city',
+          'basecamp',
+          'slogan',
+          'formedYear',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bandId',
+          'name',
+          'genre',
+          'city',
+          'basecamp',
+          'slogan',
+          'formedYear',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.bandId is string &&
+        data.bandId.size() >= 2 &&
+        data.bandId.size() <= 40 &&
+        data.bandId.matches('^[a-z0-9-]+$') &&
+        data.name is string &&
+        data.name.size() >= 1 &&
+        data.name.size() <= 100 &&
+        data.genre is string &&
+        data.genre.size() >= 1 &&
+        data.genre.size() <= 100 &&
+        data.city is string &&
+        data.city.size() >= 1 &&
+        data.city.size() <= 100 &&
+        data.basecamp is string &&
+        data.basecamp.size() >= 1 &&
+        data.basecamp.size() <= 300 &&
+        data.slogan is string &&
+        data.slogan.size() <= 200 &&
+        data.formedYear is int &&
+        data.formedYear >= 1900 &&
+        data.formedYear <= 2100 &&
+        data.createdBy is string &&
+        data.createdBy.size() >= 1 &&
+        data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMembership(data) {
+      return data.keys().hasAll([
+          'uid',
+          'bandId',
+          'displayName',
+          'role',
+          'joinedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid',
+          'bandId',
+          'displayName',
+          'role',
+          'joinedAt'
+        ]) &&
+        data.uid is string &&
+        data.uid.size() >= 1 &&
+        data.uid.size() <= 128 &&
+        data.bandId is string &&
+        data.bandId.size() >= 2 &&
+        data.bandId.size() <= 40 &&
+        data.bandId.matches('^[a-z0-9-]+$') &&
+        data.displayName is string &&
+        data.displayName.size() >= 1 &&
+        data.displayName.size() <= 100 &&
+        data.role in ['member', 'admin'] &&
+        data.joinedAt is timestamp;
+    }
+
+    function isValidSchedule(data) {
+      return data.keys().hasAll([
+          'bandId',
+          'title',
+          'category',
+          'date',
+          'startTime',
+          'endTimeLabel',
+          'soundcheckTime',
+          'venue',
+          'status',
+          'amount',
+          'notes',
+          'attendeeIds',
+          'setlistId',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bandId',
+          'title',
+          'category',
+          'date',
+          'startTime',
+          'endTimeLabel',
+          'soundcheckTime',
+          'venue',
+          'status',
+          'amount',
+          'notes',
+          'attendeeIds',
+          'setlistId',
+          'createdBy',
+          'createdAt',
+          'updatedBy',
+          'updatedAt'
+        ]) &&
+        data.bandId is string &&
+        data.bandId.size() >= 2 &&
+        data.bandId.size() <= 40 &&
+        data.bandId.matches('^[a-z0-9-]+$') &&
+        data.title is string &&
+        data.title.size() >= 1 &&
+        data.title.size() <= 160 &&
+        data.category in ['gig', 'rehearsal', 'recording'] &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.startTime is string &&
+        data.startTime.size() <= 5 &&
+        data.startTime.matches('^(\\d{2}:\\d{2})?$') &&
+        data.endTimeLabel is string &&
+        data.endTimeLabel.size() <= 40 &&
+        data.soundcheckTime is string &&
+        data.soundcheckTime.size() <= 5 &&
+        data.soundcheckTime.matches('^(\\d{2}:\\d{2})?$') &&
+        data.venue is string &&
+        data.venue.size() >= 1 &&
+        data.venue.size() <= 240 &&
+        data.status in ['confirmed', 'pending', 'completed', 'cancelled'] &&
+        data.amount is number &&
+        data.amount >= -1000000000 &&
+        data.amount <= 1000000000 &&
+        data.notes is string &&
+        data.notes.size() <= 2000 &&
+        data.attendeeIds is list &&
+        data.attendeeIds.size() <= 30 &&
+        (data.attendeeIds.size() == 0 || (data.attendeeIds[0] is string && data.attendeeIds[0].size() <= 40)) &&
+        data.setlistId is string &&
+        data.setlistId.size() <= 80 &&
+        data.createdBy is string &&
+        data.createdBy.size() >= 1 &&
+        data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp &&
+        data.updatedBy is string &&
+        data.updatedBy.size() >= 1 &&
+        data.updatedBy.size() <= 128 &&
+        data.updatedAt is timestamp;
+    }
+
+    // ===============================================================
+    // Collections
+    // ===============================================================
+
+    match /admins/{uid} {
+      allow get: if isSignedIn() && isValidId(uid) && request.auth.uid == uid;
+      allow list: if false;
+      allow create, update, delete: if false;
+    }
+
+    match /bands/{bandId} {
+      allow get: if isVerified() &&
+        isValidId(bandId) &&
+        (bandId == 'amanah' || isBandMember(bandId));
+
+      allow list: if isBandMember('amanah') &&
+        resource.data.bandId == 'amanah';
+
+      allow create: if isVerified() &&
+        isValidId(bandId) &&
+        bandId == 'amanah' &&
+        isValidBandProfile(incoming()) &&
+        incoming().bandId == bandId &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+
+      allow update: if isBandMember(bandId) &&
+        isValidId(bandId) &&
+        isValidBandProfile(incoming()) &&
+        incoming().bandId == existing().bandId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'name',
+          'genre',
+          'city',
+          'basecamp',
+          'slogan',
+          'formedYear',
+          'updatedBy',
+          'updatedAt'
+        ]);
+
+      allow delete: if isAdmin() && isValidId(bandId);
+
+      match /memberships/{userId} {
+        allow get: if isVerified() &&
+          isValidId(bandId) &&
+          isValidId(userId) &&
+          (userId == request.auth.uid || isBandMember(bandId));
+
+        allow list: if isBandMember(bandId) &&
+          resource.data.bandId == bandId;
+
+        allow create: if isVerified() &&
+          isValidId(bandId) &&
+          isValidId(userId) &&
+          bandId == 'amanah' &&
+          userId == request.auth.uid &&
+          isValidMembership(incoming()) &&
+          incoming().uid == request.auth.uid &&
+          incoming().bandId == bandId &&
+          incoming().role == 'member' &&
+          incoming().joinedAt == request.time;
+
+        allow update: if isVerified() &&
+          isValidId(bandId) &&
+          isValidId(userId) &&
+          userId == request.auth.uid &&
+          isBandMember(bandId) &&
+          isValidMembership(incoming()) &&
+          incoming().uid == existing().uid &&
+          incoming().bandId == existing().bandId &&
+          incoming().role == existing().role &&
+          incoming().joinedAt == existing().joinedAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'displayName'
+          ]);
+
+        allow delete: if isValidId(bandId) &&
+          isValidId(userId) &&
+          (isAdmin() || (isVerified() && userId == request.auth.uid));
+      }
+
+      match /schedules/{scheduleId} {
+        allow get: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(scheduleId);
+
+        allow list: if isBandMember(bandId) &&
+          resource.data.bandId == bandId;
+
+        allow create: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(scheduleId) &&
+          isValidSchedule(incoming()) &&
+          incoming().bandId == bandId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time;
+
+        allow update: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(scheduleId) &&
+          isValidSchedule(incoming()) &&
+          incoming().bandId == existing().bandId &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedBy == request.auth.uid &&
+          incoming().updatedAt == request.time &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'title',
+            'category',
+            'date',
+            'startTime',
+            'endTimeLabel',
+            'soundcheckTime',
+            'venue',
+            'status',
+            'amount',
+            'notes',
+            'attendeeIds',
+            'setlistId',
+            'updatedBy',
+            'updatedAt'
+          ]);
+
+        allow delete: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(scheduleId);
+      }
+    }
+
+    // Fail-closed global fallback
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

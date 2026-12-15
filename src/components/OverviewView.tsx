@@ -1,9 +1,11 @@
+import { User } from 'firebase/auth';
 import {
   ArrowRight,
   Calendar,
   Download,
   Edit3,
   ImagePlus,
+  LogIn,
   Maximize2,
   Play,
   SlidersHorizontal,
@@ -42,6 +44,9 @@ interface OverviewViewProps {
   onNavigate: (section: NavSection) => void;
   onCreateSchedule: () => void;
   onOpenStageMode: (setlistId: string) => void;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
 }
 
 const CATEGORY_TEXT: Record<ScheduleEvent['category'], string> = {
@@ -208,6 +213,9 @@ export function OverviewView({
   onNavigate,
   onCreateSchedule,
   onOpenStageMode,
+  currentUser,
+  isSigningIn,
+  onSignIn,
 }: OverviewViewProps) {
   const [editingProfile, setEditingProfile] = useState(false);
   const [draftProfile, setDraftProfile] = useState<BandProfile>(bandProfile);
@@ -844,7 +852,23 @@ export function OverviewView({
                 Tutup
               </button>
             </div>
-            <form onSubmit={handleSaveProfile} className="p-6 space-y-4">
+            <form onSubmit={handleSaveProfile} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+              {!currentUser && (
+                <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                  <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                    Masuk dengan akun Google agar perubahan profil band tersinkron ke semua personil.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    disabled={isSigningIn}
+                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
+                  >
+                    <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isSigningIn ? 'Masuk...' : 'Masuk Google'}</span>
+                  </button>
+                </div>
+              )}
               <div className="flex flex-col items-center justify-center py-2">
                 <AnimatedBandLogo
                   bandName={draftProfile.name || bandProfile.name}
@@ -858,6 +882,7 @@ export function OverviewView({
                 <input
                   type="text"
                   required
+                  maxLength={100}
                   value={draftProfile.name}
                   onChange={(e) => setDraftProfile({ ...draftProfile, name: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -871,6 +896,7 @@ export function OverviewView({
                   <input
                     type="text"
                     required
+                    maxLength={100}
                     value={draftProfile.genre}
                     onChange={(e) => setDraftProfile({ ...draftProfile, genre: e.target.value })}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -883,6 +909,7 @@ export function OverviewView({
                   <input
                     type="text"
                     required
+                    maxLength={100}
                     value={draftProfile.city}
                     onChange={(e) => setDraftProfile({ ...draftProfile, city: e.target.value })}
                     className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -895,6 +922,7 @@ export function OverviewView({
                 </label>
                 <input
                   type="text"
+                  maxLength={200}
                   value={draftProfile.slogan ?? 'Alunan Melodi Autentik, Nuansa Akhlak & Hati'}
                   onChange={(e) => setDraftProfile({ ...draftProfile, slogan: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -907,6 +935,7 @@ export function OverviewView({
                 <textarea
                   rows={3}
                   required
+                  maxLength={300}
                   value={draftProfile.basecamp}
                   onChange={(e) => setDraftProfile({ ...draftProfile, basecamp: e.target.value })}
                   className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"

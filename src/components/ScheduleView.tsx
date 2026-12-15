@@ -1,7 +1,9 @@
+import { User } from 'firebase/auth';
 import {
   CalendarPlus,
   Check,
   Edit2,
+  LogIn,
   Search,
   Trash2,
   Users,
@@ -27,6 +29,9 @@ interface ScheduleViewProps {
   modalTriggerCount: number;
   autoOpenCreate?: boolean;
   onAutoOpenHandled?: () => void;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
 }
 
 const CATEGORY_LABELS: Record<'all' | EventCategory, string> = {
@@ -46,6 +51,9 @@ export function ScheduleView({
   modalTriggerCount,
   autoOpenCreate = false,
   onAutoOpenHandled,
+  currentUser,
+  isSigningIn,
+  onSignIn,
 }: ScheduleViewProps) {
   const [filterCat, setFilterCat] = useState<'all' | EventCategory>('all');
   const [search, setSearch] = useState('');
@@ -133,6 +141,23 @@ export function ScheduleView({
           />
         </div>
       </div>
+
+      {!currentUser && (
+        <div className="p-3.5 rounded-xl border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+            Masuk dengan akun Google agar semua personil dapat menambah, mengubah, dan menyinkronkan jadwal band secara bersama.
+          </p>
+          <button
+            type="button"
+            onClick={onSignIn}
+            disabled={isSigningIn}
+            className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
+          >
+            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan Google'}</span>
+          </button>
+        </div>
+      )}
 
       {/* High-Density Schedule Table */}
       <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl overflow-hidden">
@@ -389,6 +414,9 @@ export function ScheduleView({
           initial={editingEvent}
           members={members}
           setlists={setlists}
+          currentUser={currentUser}
+          isSigningIn={isSigningIn}
+          onSignIn={onSignIn}
           onClose={() => {
             setIsCreating(false);
             setEditingEvent(null);
@@ -412,6 +440,9 @@ interface ScheduleFormModalProps {
   initial: ScheduleEvent | null;
   members: BandMember[];
   setlists: Setlist[];
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
   onClose: () => void;
   onSave: (event: Omit<ScheduleEvent, 'id'>) => void;
 }
@@ -420,6 +451,9 @@ function ScheduleFormModal({
   initial,
   members,
   setlists,
+  currentUser,
+  isSigningIn,
+  onSignIn,
   onClose,
   onSave,
 }: ScheduleFormModalProps) {
@@ -468,6 +502,22 @@ function ScheduleFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+          {!currentUser && (
+            <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
+                Masuk dengan Google agar jadwal ini tersinkron ke perangkat seluruh personil Band.
+              </p>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isSigningIn}
+                className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-md bg-blue-600 hover:bg-blue-700 text-white whitespace-nowrap shrink-0 transition-colors disabled:opacity-60"
+              >
+                <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>{isSigningIn ? 'Masuk...' : 'Masuk Google'}</span>
+              </button>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-medium text-[#EA580C] dark:text-[#FF7A38] mb-1">
               Nama Acara / Sesi
@@ -475,6 +525,7 @@ function ScheduleFormModal({
             <input
               type="text"
               required
+              maxLength={160}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Contoh: Latihan Rutin atau Panggung Festival"
@@ -558,6 +609,7 @@ function ScheduleFormModal({
             <input
               type="text"
               required
+              maxLength={240}
               value={venue}
               onChange={(e) => setVenue(e.target.value)}
               placeholder="Nama tempat & kota"
@@ -602,6 +654,7 @@ function ScheduleFormModal({
             </label>
             <textarea
               rows={3}
+              maxLength={2000}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Detail dresscode, perlengkapan khusus, atau kontak panitia..."

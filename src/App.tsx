@@ -3,7 +3,8 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { useEffect, useRef, useState } from 'react';
 import { DocumentationView } from './components/DocumentationView';
 import { GearView } from './components/GearView';
 import { MembersFinanceView } from './components/MembersFinanceView';
@@ -27,6 +28,16 @@ import {
   INITIAL_UPLOADED_PHOTOS,
   INITIAL_VIDEOS,
 } from './data/initialBandData';
+import { auth, signInWithGoogle, signOutBand } from './firebase';
+import {
+  createSharedSchedule,
+  deleteSharedSchedule,
+  ensureBandWorkspaceAndMembership,
+  saveSharedBandProfile,
+  subscribeSharedBandProfile,
+  subscribeSharedSchedules,
+  updateSharedSchedule,
+} from './services/bandSyncService';
 import {
   BandMember,
   BandProfile,
@@ -916,6 +927,157 @@ export default function App() {
 
   const [sessionVideoUrls, setSessionVideoUrls] = useState<Record<string, string>>({});
 
+  const [authReady, setAuthReady] = useState(false);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [workspaceReadyUid, setWorkspaceReadyUid] = useState<string | null>(null);
+  const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
+
+  const bandProfileRef = useRef(bandProfile);
+  bandProfileRef.current = bandProfile;
+  const schedulesRef = useRef(schedules);
+  schedulesRef.current = schedules;
+
+  if (firestoreFatalError) {
+    throw firestoreFatalError;
+  }
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setAuthReady(true);
+      if (!user) {
+        setWorkspaceReadyUid(null);
+      }
+    });
+    return unsubscribe;
+  }, []);
+
+  useEffect(() => {
+    if (!authReady || !currentUser) return;
+    let cancelled = false;
+
+    void ensureBandWorkspaceAndMembership(
+      currentUser,
+      bandProfileRef.current,
+      schedulesRef.current,
+    )
+      .then(() => {
+        if (!cancelled) {
+          setWorkspaceReadyUid(currentUser.uid);
+        }
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setFirestoreFatalError(err instanceof Error ? err : new Error(String(err)));
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authReady, currentUser]);
+
+  useEffect(() => {
+    if (!authReady || !currentUser || workspaceReadyUid !== currentUser.uid) return;
+
+    const unsubProfile = subscribeSharedBandProfile(
+      (remoteProfile) => {
+        setBandProfile(remoteProfile);
+      },
+      (err) => setFirestoreFatalError(err),
+    );
+
+    const unsubSchedules = subscribeSharedSchedules(
+      (remoteSchedules) => {
+        setSchedules(remoteSchedules);
+      },
+      (err) => setFirestoreFatalError(err),
+    );
+
+    return () => {
+      unsubProfile();
+      unsubSchedules();
+    };
+  }, [authReady, currentUser, workspaceReadyUid, setBandProfile, setSchedules]);
+
+  const handleSignIn = async () => {
+    if (isSigningIn) return;
+    setIsSigningIn(true);
+    try {
+      await signInWithGoogle();
+    } catch (err: unknown) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code?: unknown }).code)
+          : '';
+      if (
+        code !== 'auth/popup-closed-by-user' &&
+        code !== 'auth/cancelled-popup-request'
+      ) {
+        console.error('Google sign-in error:', err);
+      }
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      await signOutBand();
+    } catch (err) {
+      console.error('Sign-out error:', err);
+    }
+  };
+
+  const runSharedWrite = async (action: (user: User) => Promise<void>) => {
+    if (!currentUser) return;
+    try {
+      if (workspaceReadyUid !== currentUser.uid) {
+        await ensureBandWorkspaceAndMembership(
+          currentUser,
+          bandProfileRef.current,
+          schedulesRef.current,
+        );
+        setWorkspaceReadyUid(currentUser.uid);
+      }
+      await action(currentUser);
+    } catch (err) {
+      setFirestoreFatalError(err instanceof Error ? err : new Error(String(err)));
+    }
+  };
+
+  const handleUpdateBandProfile = (nextProfile: BandProfile) => {
+    setBandProfile(nextProfile);
+    if (currentUser) {
+      void runSharedWrite((user) => saveSharedBandProfile(user, nextProfile));
+    }
+  };
+
+  const handleAddSchedule = (ev: Omit<ScheduleEvent, 'id'>) => {
+    if (currentUser) {
+      void runSharedWrite(async (user) => {
+        await createSharedSchedule(user, ev);
+      });
+      return;
+    }
+    setSchedules((prev) => [...prev, { ...ev, id: `ev-${Date.now()}` }]);
+  };
+
+  const handleUpdateSchedule = (updated: ScheduleEvent) => {
+    setSchedules((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
+    if (currentUser) {
+      void runSharedWrite((user) => updateSharedSchedule(user, updated));
+    }
+  };
+
+  const handleDeleteSchedule = (id: string) => {
+    setSchedules((prev) => prev.filter((item) => item.id !== id));
+    if (currentUser) {
+      void runSharedWrite(() => deleteSharedSchedule(id));
+    }
+  };
+
   const [stageSetlistId, setStageSetlistId] = useState<string | null>(null);
   const [scheduleTrigger, setScheduleTrigger] = useState(0);
   const [pendingNewSchedule, setPendingNewSchedule] = useState(false);
@@ -992,13 +1154,18 @@ export default function App() {
           activeSection={activeSection}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onPrimaryAction={handlePrimaryAction}
+          currentUser={currentUser}
+          authReady={authReady}
+          isSigningIn={isSigningIn}
+          onSignIn={() => void handleSignIn()}
+          onSignOut={() => void handleSignOut()}
         />
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto">
           {activeSection === 'overview' && (
             <OverviewView
               bandProfile={bandProfile}
-              onUpdateBandProfile={setBandProfile}
+              onUpdateBandProfile={handleUpdateBandProfile}
               agendaPosterUrl={agendaPosterUrl}
               onUpdateAgendaPoster={setAgendaPosterUrl}
               schedules={schedules}
@@ -1013,6 +1180,9 @@ export default function App() {
                 setActiveSection('schedule');
               }}
               onOpenStageMode={(id) => setStageSetlistId(id)}
+              currentUser={currentUser}
+              isSigningIn={isSigningIn}
+              onSignIn={() => void handleSignIn()}
             />
           )}
 
@@ -1021,20 +1191,15 @@ export default function App() {
               schedules={schedules}
               members={members}
               setlists={setlists}
-              onAddEvent={(ev) =>
-                setSchedules((prev) => [...prev, { ...ev, id: `ev-${Date.now()}` }])
-              }
-              onUpdateEvent={(updated) =>
-                setSchedules((prev) =>
-                  prev.map((item) => (item.id === updated.id ? updated : item)),
-                )
-              }
-              onDeleteEvent={(id) =>
-                setSchedules((prev) => prev.filter((item) => item.id !== id))
-              }
+              onAddEvent={handleAddSchedule}
+              onUpdateEvent={handleUpdateSchedule}
+              onDeleteEvent={handleDeleteSchedule}
               modalTriggerCount={scheduleTrigger}
               autoOpenCreate={pendingNewSchedule}
               onAutoOpenHandled={() => setPendingNewSchedule(false)}
+              currentUser={currentUser}
+              isSigningIn={isSigningIn}
+              onSignIn={() => void handleSignIn()}
             />
           )}
 

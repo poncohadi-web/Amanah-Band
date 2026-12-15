@@ -1,0 +1,272 @@
+{
+  "entities": {
+    "BandProfile": {
+      "title": "BandProfile",
+      "description": "Shared profile and operational metadata for Amanah Band.",
+      "type": "object",
+      "properties": {
+        "bandId": {
+          "type": "string",
+          "description": "Immutable band workspace identifier.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "name": {
+          "type": "string",
+          "description": "Band display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "genre": {
+          "type": "string",
+          "description": "Music genre.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "city": {
+          "type": "string",
+          "description": "Home city or district.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "basecamp": {
+          "type": "string",
+          "description": "Studio or basecamp address.",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "slogan": {
+          "type": "string",
+          "description": "Band slogan.",
+          "minLength": 0,
+          "maxLength": 200
+        },
+        "formedYear": {
+          "type": "integer",
+          "description": "Year the band was formed.",
+          "minimum": 1900,
+          "maximum": 2100
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the member who initialized the band profile.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the member who last updated the band profile.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "bandId",
+        "name",
+        "genre",
+        "city",
+        "basecamp",
+        "slogan",
+        "formedYear",
+        "createdBy",
+        "createdAt",
+        "updatedBy",
+        "updatedAt"
+      ]
+    },
+    "BandMembership": {
+      "title": "BandMembership",
+      "description": "Non-PII membership record granting a verified band member access to shared band data.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the member.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "bandId": {
+          "type": "string",
+          "description": "Parent band identifier.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Display name shown for band collaboration.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "role": {
+          "type": "string",
+          "enum": ["member", "admin"],
+          "description": "Role inside the band workspace."
+        },
+        "joinedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Join server timestamp."
+        }
+      },
+      "required": ["uid", "bandId", "displayName", "role", "joinedAt"]
+    },
+    "ScheduleEvent": {
+      "title": "ScheduleEvent",
+      "description": "Shared rehearsal, gig, or recording schedule event.",
+      "type": "object",
+      "properties": {
+        "bandId": {
+          "type": "string",
+          "description": "Parent band identifier.",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "title": {
+          "type": "string",
+          "description": "Event or session title.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "enum": ["gig", "rehearsal", "recording"],
+          "description": "Schedule category."
+        },
+        "date": {
+          "type": "string",
+          "description": "Event date in YYYY-MM-DD format.",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "startTime": {
+          "type": "string",
+          "description": "Optional start time in HH:MM format.",
+          "pattern": "^(\\d{2}:\\d{2})?$",
+          "maxLength": 5
+        },
+        "endTimeLabel": {
+          "type": "string",
+          "description": "Optional end time label (e.g. selesai).",
+          "maxLength": 40
+        },
+        "soundcheckTime": {
+          "type": "string",
+          "description": "Optional soundcheck time in HH:MM format.",
+          "pattern": "^(\\d{2}:\\d{2})?$",
+          "maxLength": 5
+        },
+        "venue": {
+          "type": "string",
+          "description": "Event venue or studio address.",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "pending", "completed", "cancelled"],
+          "description": "Current event status."
+        },
+        "amount": {
+          "type": "number",
+          "description": "Fee (positive) or studio expense (negative) in IDR.",
+          "minimum": -1000000000,
+          "maximum": 1000000000
+        },
+        "notes": {
+          "type": "string",
+          "description": "Technical or coordination notes.",
+          "maxLength": 2000
+        },
+        "attendeeIds": {
+          "type": "array",
+          "description": "List of participating band member IDs.",
+          "maxItems": 30,
+          "items": {
+            "type": "string",
+            "maxLength": 40
+          }
+        },
+        "setlistId": {
+          "type": "string",
+          "description": "Optional linked setlist ID.",
+          "maxLength": 80
+        },
+        "createdBy": {
+          "type": "string",
+          "description": "UID of the member who created this schedule.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Creation server timestamp."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the member who last updated this schedule.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Last update server timestamp."
+        }
+      },
+      "required": [
+        "bandId",
+        "title",
+        "category",
+        "date",
+        "startTime",
+        "endTimeLabel",
+        "soundcheckTime",
+        "venue",
+        "status",
+        "amount",
+        "notes",
+        "attendeeIds",
+        "setlistId",
+        "createdBy",
+        "createdAt",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/bands/{bandId}": {
+      "schema": {
+        "$ref": "#/entities/BandProfile"
+      },
+      "description": "Shared band profile document (default document ID: 'amanah')."
+    },
+    "/bands/{bandId}/memberships/{userId}": {
+      "schema": {
+        "$ref": "#/entities/BandMembership"
+      },
+      "description": "Verified band membership documents controlling shared read/write access."
+    },
+    "/bands/{bandId}/schedules/{scheduleId}": {
+      "schema": {
+        "$ref": "#/entities/ScheduleEvent"
+      },
+      "description": "Shared schedule events editable by all verified band members."
+    }
+  }
+}

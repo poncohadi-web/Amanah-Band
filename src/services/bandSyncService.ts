@@ -15,15 +15,25 @@ import {
   where,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../firebase';
-import { BandProfile, EventCategory, EventStatus, ScheduleEvent } from '../types/band';
+import {
+  BandProfile,
+  EventCategory,
+  EventStatus,
+  FinanceEntry,
+  FinanceType,
+  ScheduleEvent,
+} from '../types/band';
 
 export const SHARED_BAND_ID = 'amanah';
 
 const BAND_DOC_PATH = `bands/${SHARED_BAND_ID}`;
 const SCHEDULES_COLLECTION_PATH = `bands/${SHARED_BAND_ID}/schedules`;
+const FINANCE_COLLECTION_PATH = `bands/${SHARED_BAND_ID}/finance`;
+const FINANCE_SEED_META_PATH = `bands/${SHARED_BAND_ID}/meta/financeSeed`;
 
 const VALID_CATEGORIES = new Set<EventCategory>(['gig', 'rehearsal', 'recording']);
 const VALID_STATUSES = new Set<EventStatus>(['confirmed', 'pending', 'completed', 'cancelled']);
+const VALID_FINANCE_TYPES = new Set<FinanceType>(['income', 'expense']);
 
 function clampString(value: unknown, maxLength: number, fallback = ''): string {
   const str = typeof value === 'string' ? value.trim() : fallback;
@@ -135,10 +145,36 @@ export function mapDocToScheduleEvent(id: string, data: DocumentData): ScheduleE
   };
 }
 
+export function sanitizeFinancePayload(entry: Omit<FinanceEntry, 'id'>) {
+  const type: FinanceType = VALID_FINANCE_TYPES.has(entry.type) ? entry.type : 'expense';
+  const rawAmount = Math.abs(Number(entry.amount) || 0);
+  const amount = Math.max(1, Math.min(1_000_000_000, Math.round(rawAmount)));
+
+  return {
+    date: normalizeDate(entry.date),
+    description: clampString(entry.description, 160) || 'Transaksi Kas Band',
+    category: clampString(entry.category, 60) || 'Operasional',
+    type,
+    amount,
+  };
+}
+
+export function mapDocToFinanceEntry(id: string, data: DocumentData): FinanceEntry {
+  return {
+    id,
+    date: typeof data.date === 'string' ? data.date : '',
+    description: typeof data.description === 'string' ? data.description : '',
+    category: typeof data.category === 'string' ? data.category : '',
+    type: VALID_FINANCE_TYPES.has(data.type) ? data.type : 'expense',
+    amount: typeof data.amount === 'number' ? data.amount : 0,
+  };
+}
+
 export async function ensureBandWorkspaceAndMembership(
   user: User,
   fallbackProfile: BandProfile,
   initialSchedules: ScheduleEvent[],
+  initialFinance: FinanceEntry[] = [],
 ): Promise<void> {
   const bandRef = doc(db, 'bands', SHARED_BAND_ID);
   let bandExists = false;
@@ -214,6 +250,42 @@ export async function ensureBandWorkspaceAndMembership(
       } catch (error) {
         handleFirestoreError(error, OperationType.CREATE, schedulePath);
       }
+    }
+  }
+
+  // One-time guarded seed for shared band cashbook entries
+  const financeMetaRef = doc(db, 'bands', SHARED_BAND_ID, 'meta', 'financeSeed');
+  let financeSeeded = false;
+  try {
+    const metaSnap = await getDoc(financeMetaRef);
+    financeSeeded = metaSnap.exists();
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, FINANCE_SEED_META_PATH);
+  }
+
+  if (!financeSeeded) {
+    for (const entry of initialFinance.slice(0, 10)) {
+      const safeId = normalizeId(entry.id);
+      const financePath = `${FINANCE_COLLECTION_PATH}/${safeId}`;
+      try {
+        await setDoc(doc(db, 'bands', SHARED_BAND_ID, 'finance', safeId), {
+          bandId: SHARED_BAND_ID,
+          ...sanitizeFinancePayload(entry),
+          createdBy: user.uid,
+          createdAt: serverTimestamp(),
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.CREATE, financePath);
+      }
+    }
+    try {
+      await setDoc(financeMetaRef, {
+        bandId: SHARED_BAND_ID,
+        seededBy: user.uid,
+        seededAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.CREATE, FINANCE_SEED_META_PATH);
     }
   }
 }
@@ -331,5 +403,65 @@ export async function deleteSharedSchedule(scheduleId: string): Promise<void> {
     await deleteDoc(doc(db, 'bands', SHARED_BAND_ID, 'schedules', safeId));
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, schedulePath);
+  }
+}
+
+export function subscribeSharedFinance(
+  onData: (entries: FinanceEntry[]) => void,
+  onFatalError?: (err: Error) => void,
+): Unsubscribe {
+  const financeQuery = query(
+    collection(db, 'bands', SHARED_BAND_ID, 'finance'),
+    where('bandId', '==', SHARED_BAND_ID),
+    limit(200),
+  );
+  return onSnapshot(
+    financeQuery,
+    (snapshot) => {
+      const items = snapshot.docs
+        .map((docSnap) => mapDocToFinanceEntry(docSnap.id, docSnap.data()))
+        .sort((a, b) => b.date.localeCompare(a.date));
+      onData(items);
+    },
+    (error) => {
+      try {
+        handleFirestoreError(error, OperationType.LIST, FINANCE_COLLECTION_PATH);
+      } catch (err) {
+        if (onFatalError && err instanceof Error) {
+          onFatalError(err);
+          return;
+        }
+        throw err;
+      }
+    },
+  );
+}
+
+export async function createSharedFinanceEntry(
+  user: User,
+  entry: Omit<FinanceEntry, 'id'>,
+): Promise<string> {
+  const id = `f-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const entryPath = `${FINANCE_COLLECTION_PATH}/${id}`;
+  try {
+    await setDoc(doc(db, 'bands', SHARED_BAND_ID, 'finance', id), {
+      bandId: SHARED_BAND_ID,
+      ...sanitizeFinancePayload(entry),
+      createdBy: user.uid,
+      createdAt: serverTimestamp(),
+    });
+    return id;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, entryPath);
+  }
+}
+
+export async function deleteSharedFinanceEntry(entryId: string): Promise<void> {
+  const safeId = normalizeId(entryId);
+  const entryPath = `${FINANCE_COLLECTION_PATH}/${safeId}`;
+  try {
+    await deleteDoc(doc(db, 'bands', SHARED_BAND_ID, 'finance', safeId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, entryPath);
   }
 }

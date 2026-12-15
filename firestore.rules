@@ -217,6 +217,63 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    function isValidFinanceEntry(data) {
+      return data.keys().hasAll([
+          'bandId',
+          'date',
+          'description',
+          'category',
+          'type',
+          'amount',
+          'createdBy',
+          'createdAt'
+        ]) &&
+        data.keys().hasOnly([
+          'bandId',
+          'date',
+          'description',
+          'category',
+          'type',
+          'amount',
+          'createdBy',
+          'createdAt'
+        ]) &&
+        data.bandId is string &&
+        data.bandId.size() >= 2 &&
+        data.bandId.size() <= 40 &&
+        data.bandId.matches('^[a-z0-9-]+$') &&
+        data.date is string &&
+        data.date.size() == 10 &&
+        data.date.matches('^\\d{4}-\\d{2}-\\d{2}$') &&
+        data.description is string &&
+        data.description.size() >= 1 &&
+        data.description.size() <= 160 &&
+        data.category is string &&
+        data.category.size() >= 1 &&
+        data.category.size() <= 60 &&
+        data.type in ['income', 'expense'] &&
+        data.amount is number &&
+        data.amount >= 1 &&
+        data.amount <= 1000000000 &&
+        data.createdBy is string &&
+        data.createdBy.size() >= 1 &&
+        data.createdBy.size() <= 128 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidFinanceSeedMeta(data) {
+      return data.keys().hasAll(['bandId', 'seededBy', 'seededAt']) &&
+        data.keys().hasOnly(['bandId', 'seededBy', 'seededAt']) &&
+        data.bandId is string &&
+        data.bandId.size() >= 2 &&
+        data.bandId.size() <= 40 &&
+        data.bandId.matches('^[a-z0-9-]+$') &&
+        data.seededBy is string &&
+        data.seededBy.size() >= 1 &&
+        data.seededBy.size() <= 128 &&
+        data.seededAt is timestamp;
+    }
+
     // ===============================================================
     // Collections
     // ===============================================================
@@ -352,6 +409,60 @@ service cloud.firestore {
         allow delete: if isBandMember(bandId) &&
           isValidId(bandId) &&
           isValidId(scheduleId);
+      }
+
+      match /finance/{entryId} {
+        allow get: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(entryId);
+
+        allow list: if isBandMember(bandId) &&
+          resource.data.bandId == bandId;
+
+        allow create: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(entryId) &&
+          isValidFinanceEntry(incoming()) &&
+          incoming().bandId == bandId &&
+          incoming().createdBy == request.auth.uid &&
+          incoming().createdAt == request.time;
+
+        allow update: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(entryId) &&
+          isValidFinanceEntry(incoming()) &&
+          incoming().bandId == existing().bandId &&
+          incoming().createdBy == existing().createdBy &&
+          incoming().createdAt == existing().createdAt &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'date',
+            'description',
+            'category',
+            'type',
+            'amount'
+          ]);
+
+        allow delete: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(entryId);
+      }
+
+      match /meta/{metaId} {
+        allow get: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          isValidId(metaId);
+
+        allow list: if false;
+
+        allow create: if isBandMember(bandId) &&
+          isValidId(bandId) &&
+          metaId == 'financeSeed' &&
+          isValidFinanceSeedMeta(incoming()) &&
+          incoming().bandId == bandId &&
+          incoming().seededBy == request.auth.uid &&
+          incoming().seededAt == request.time;
+
+        allow update, delete: if false;
       }
     }
 

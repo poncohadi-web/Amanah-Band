@@ -247,6 +247,86 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "FinanceEntry": {
+      "title": "FinanceEntry",
+      "description": "Band cashbook income or expense entry visible only to signed-in band members.",
+      "type": "object",
+      "properties": {
+        "bandId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "type": {
+          "type": "string",
+          "enum": ["income", "expense"]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 1000000000
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bandId",
+        "date",
+        "description",
+        "category",
+        "type",
+        "amount",
+        "createdBy",
+        "createdAt"
+      ]
+    },
+    "FinanceSeedMeta": {
+      "title": "FinanceSeedMeta",
+      "description": "One-time initialization marker for shared band cashbook entries.",
+      "type": "object",
+      "properties": {
+        "bandId": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40,
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "seededBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "seededAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["bandId", "seededBy", "seededAt"]
     }
   },
   "firestore": {
@@ -267,6 +347,18 @@
         "$ref": "#/entities/ScheduleEvent"
       },
       "description": "Shared schedule events editable by all verified band members."
+    },
+    "/bands/{bandId}/finance/{entryId}": {
+      "schema": {
+        "$ref": "#/entities/FinanceEntry"
+      },
+      "description": "Shared band cashbook entries accessible only to signed-in band members."
+    },
+    "/bands/{bandId}/meta/{metaId}": {
+      "schema": {
+        "$ref": "#/entities/FinanceSeedMeta"
+      },
+      "description": "Workspace initialization metadata markers."
     }
   }
 }

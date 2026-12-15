@@ -1,8 +1,8 @@
 # Security Invariants & Specification — Amanah Band
 
 ## Roles
-- **Unauthenticated Visitor**: No read/write access to Firestore documents. Can view local default band information in read-only UI until signing in with Google.
-- **Verified Band Member (`isVerified()` + `/bands/{bandId}/memberships/{uid}`)**: Signed-in Google user (`email_verified == true`) with a membership record under `/bands/amanah/memberships/{uid}`. Can read and update the shared `BandProfile` (`/bands/amanah`), and can read, create, update, and delete `ScheduleEvent` documents under `/bands/amanah/schedules/{scheduleId}`.
+- **Unauthenticated Visitor**: No read/write access to Firestore documents. Can view local default band information in read-only UI until signing in with Google, except Saldo Kas & Buku Kas Band which are hidden until login.
+- **Verified Band Member (`isVerified()` + `/bands/{bandId}/memberships/{uid}`)**: Signed-in Google user (`email_verified == true`) with a membership record under `/bands/amanah/memberships/{uid}`. Can read and update the shared `BandProfile` (`/bands/amanah`), can read, create, update, and delete `ScheduleEvent` documents under `/bands/amanah/schedules/{scheduleId}`, and can view and manage `FinanceEntry` documents under `/bands/amanah/finance/{entryId}`.
 - **Admin (`isAdmin()`)**: Bootstrapped admin (`ponco.hadi@gmail.com` with `email_verified == true`) or UID in `/admins/{uid}`. Can also delete `/bands/{bandId}` or remove any membership.
 
 ## Key Security Invariants

@@ -2,6 +2,7 @@ import { User } from 'firebase/auth';
 import {
   CalendarPlus,
   Check,
+  CheckCircle2,
   Edit2,
   LogIn,
   Search,
@@ -142,7 +143,17 @@ export function ScheduleView({
         </div>
       </div>
 
-      {!currentUser && (
+      {currentUser ? (
+        <div className="px-3.5 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 backdrop-blur-md flex items-center gap-2 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200">
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+          <span className="truncate">
+            Sudah masuk sebagai{' '}
+            <strong className="font-semibold">
+              {currentUser.displayName || currentUser.email || 'Personil Band'}
+            </strong>
+          </span>
+        </div>
+      ) : (
         <div className="p-3.5 rounded-xl border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
             Masuk dengan akun Google agar semua personil dapat menambah, mengubah, dan menyinkronkan jadwal band secara bersama.
@@ -502,7 +513,17 @@ function ScheduleFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          {!currentUser && (
+          {currentUser ? (
+            <div className="px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200">
+              <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+              <span className="truncate">
+                Sudah masuk sebagai{' '}
+                <strong className="font-semibold">
+                  {currentUser.displayName || currentUser.email || 'Personil Band'}
+                </strong>
+              </span>
+            </div>
+          ) : (
             <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                 Masuk dengan Google agar jadwal ini tersinkron ke perangkat seluruh personil Band.

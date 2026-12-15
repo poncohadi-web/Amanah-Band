@@ -4,6 +4,7 @@
  */
 
 import { onAuthStateChanged, User } from 'firebase/auth';
+import { CheckCircle2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DocumentationView } from './components/DocumentationView';
 import { GearView } from './components/GearView';
@@ -30,11 +31,14 @@ import {
 } from './data/initialBandData';
 import { auth, signInWithGoogle, signOutBand } from './firebase';
 import {
+  createSharedFinanceEntry,
   createSharedSchedule,
+  deleteSharedFinanceEntry,
   deleteSharedSchedule,
   ensureBandWorkspaceAndMembership,
   saveSharedBandProfile,
   subscribeSharedBandProfile,
+  subscribeSharedFinance,
   subscribeSharedSchedules,
   updateSharedSchedule,
 } from './services/bandSyncService';
@@ -932,11 +936,14 @@ export default function App() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [workspaceReadyUid, setWorkspaceReadyUid] = useState<string | null>(null);
   const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
+  const [loginNoticeName, setLoginNoticeName] = useState<string | null>(null);
 
   const bandProfileRef = useRef(bandProfile);
   bandProfileRef.current = bandProfile;
   const schedulesRef = useRef(schedules);
   schedulesRef.current = schedules;
+  const financeRef = useRef(finance);
+  financeRef.current = finance;
 
   if (firestoreFatalError) {
     throw firestoreFatalError;
@@ -961,6 +968,7 @@ export default function App() {
       currentUser,
       bandProfileRef.current,
       schedulesRef.current,
+      financeRef.current,
     )
       .then(() => {
         if (!cancelled) {
@@ -995,17 +1003,34 @@ export default function App() {
       (err) => setFirestoreFatalError(err),
     );
 
+    const unsubFinance = subscribeSharedFinance(
+      (remoteFinance) => {
+        setFinance(remoteFinance);
+      },
+      (err) => setFirestoreFatalError(err),
+    );
+
     return () => {
       unsubProfile();
       unsubSchedules();
+      unsubFinance();
     };
-  }, [authReady, currentUser, workspaceReadyUid, setBandProfile, setSchedules]);
+  }, [authReady, currentUser, workspaceReadyUid, setBandProfile, setSchedules, setFinance]);
+
+  useEffect(() => {
+    if (!loginNoticeName) return;
+    const timer = window.setTimeout(() => setLoginNoticeName(null), 4500);
+    return () => window.clearTimeout(timer);
+  }, [loginNoticeName]);
 
   const handleSignIn = async () => {
     if (isSigningIn) return;
     setIsSigningIn(true);
     try {
-      await signInWithGoogle();
+      const credential = await signInWithGoogle();
+      const label =
+        credential.user.displayName || credential.user.email || 'Personil Amanah Band';
+      setLoginNoticeName(label);
     } catch (err: unknown) {
       const code =
         typeof err === 'object' && err !== null && 'code' in err
@@ -1024,6 +1049,7 @@ export default function App() {
 
   const handleSignOut = async () => {
     try {
+      setLoginNoticeName(null);
       await signOutBand();
     } catch (err) {
       console.error('Sign-out error:', err);
@@ -1038,6 +1064,7 @@ export default function App() {
           currentUser,
           bandProfileRef.current,
           schedulesRef.current,
+          financeRef.current,
         );
         setWorkspaceReadyUid(currentUser.uid);
       }
@@ -1078,6 +1105,19 @@ export default function App() {
     }
   };
 
+  const handleAddFinance = (entry: Omit<FinanceEntry, 'id'>) => {
+    if (!currentUser) return;
+    void runSharedWrite(async (user) => {
+      await createSharedFinanceEntry(user, entry);
+    });
+  };
+
+  const handleDeleteFinance = (id: string) => {
+    if (!currentUser) return;
+    setFinance((prev) => prev.filter((f) => f.id !== id));
+    void runSharedWrite(() => deleteSharedFinanceEntry(id));
+  };
+
   const [stageSetlistId, setStageSetlistId] = useState<string | null>(null);
   const [scheduleTrigger, setScheduleTrigger] = useState(0);
   const [pendingNewSchedule, setPendingNewSchedule] = useState(false);
@@ -1107,7 +1147,9 @@ export default function App() {
     } else if (activeSection === 'gear') {
       setGearTrigger((c) => c + 1);
     } else if (activeSection === 'members') {
-      setFinanceTrigger((c) => c + 1);
+      if (currentUser) {
+        setFinanceTrigger((c) => c + 1);
+      }
     } else if (activeSection === 'documentation') {
       setDocumentationTrigger((c) => c + 1);
     } else if (activeSection === 'videos') {
@@ -1276,13 +1318,12 @@ export default function App() {
               onDeleteMember={(id) =>
                 setMembers((prev) => prev.filter((m) => m.id !== id))
               }
-              onAddFinance={(entry) =>
-                setFinance((prev) => [{ ...entry, id: `f-${Date.now()}` }, ...prev])
-              }
-              onDeleteFinance={(id) =>
-                setFinance((prev) => prev.filter((f) => f.id !== id))
-              }
+              onAddFinance={handleAddFinance}
+              onDeleteFinance={handleDeleteFinance}
               modalTriggerCount={financeTrigger}
+              currentUser={currentUser}
+              isSigningIn={isSigningIn}
+              onSignIn={() => void handleSignIn()}
             />
           )}
 
@@ -1363,6 +1404,30 @@ export default function App() {
           songs={activeStageSongs}
           onClose={() => setStageSetlistId(null)}
         />
+      )}
+
+      {loginNoticeName && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-emerald-500/45 bg-emerald-50/95 dark:bg-emerald-950/90 backdrop-blur-xl px-4 py-3 shadow-lg flex items-center gap-3 text-emerald-900 dark:text-emerald-100"
+        >
+          <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" aria-hidden="true" />
+          <div className="min-w-0 flex-1 text-xs sm:text-sm">
+            <div className="font-semibold">Berhasil Masuk</div>
+            <div className="truncate text-emerald-800 dark:text-emerald-200">
+              {loginNoticeName}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setLoginNoticeName(null)}
+            aria-label="Tutup notifikasi masuk"
+            className="p-1 rounded-md text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200/50 dark:hover:bg-emerald-800/50 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
       )}
     </div>
   );

@@ -117,4 +117,28 @@ export const FIRESTORE_RULE_TEST_MATRIX: RuleTestCase[] = [
     expected: 'DENY',
     description: 'Regular band members cannot delete the root band document.',
   },
+  {
+    id: 'anon-deny-finance-list',
+    targetPath: '/bands/amanah/finance',
+    operation: 'list',
+    actor: 'anonymous',
+    expected: 'DENY',
+    description: 'Unauthenticated callers cannot list or read band cashbook entries.',
+  },
+  {
+    id: 'member-allow-finance-list',
+    targetPath: '/bands/amanah/finance',
+    operation: 'list',
+    actor: 'band_member_a',
+    expected: 'ALLOW',
+    description: 'Signed-in verified band members can list shared cashbook entries.',
+  },
+  {
+    id: 'member-allow-finance-create',
+    targetPath: '/bands/amanah/finance/f-new-1',
+    operation: 'create',
+    actor: 'band_member_a',
+    expected: 'ALLOW',
+    description: 'Signed-in verified band members can record valid cashbook entries.',
+  },
 ];

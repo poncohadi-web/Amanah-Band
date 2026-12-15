@@ -1,5 +1,5 @@
 import { User } from 'firebase/auth';
-import { LogIn, LogOut, Menu, Plus } from 'lucide-react';
+import { CheckCircle2, LogIn, LogOut, Menu, Plus } from 'lucide-react';
 import { NavSection } from '../types/band';
 import { BandNameText } from './BandNameText';
 
@@ -79,30 +79,41 @@ export function TopBar({
       <div className="flex items-center gap-2 shrink-0">
         {authReady &&
           (currentUser ? (
-            <div className="flex items-center gap-1.5 pl-1.5 pr-1 py-1 rounded-lg border border-white/55 dark:border-white/15 bg-white/45 dark:bg-white/8 backdrop-blur-sm">
+            <div
+              title={`Sudah masuk sebagai ${currentUser.displayName || currentUser.email || 'Personil'}`}
+              className="flex items-center gap-1.5 pl-1.5 pr-1 py-1 rounded-lg border border-emerald-500/40 bg-emerald-50/75 dark:bg-emerald-950/40 backdrop-blur-sm"
+            >
               {currentUser.photoURL ? (
                 <img
                   src={currentUser.photoURL}
                   alt={firstName}
-                  className="w-6 h-6 rounded-full object-cover shrink-0"
+                  className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-emerald-500/40"
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="w-6 h-6 rounded-full bg-blue-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
                   {firstName.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <span className="hidden sm:inline text-xs font-medium text-slate-800 dark:text-slate-100 max-w-[110px] truncate px-1">
-                {firstName}
+              <CheckCircle2
+                className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                aria-hidden="true"
+              />
+              <span className="hidden md:inline text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap">
+                Sudah Masuk · {firstName}
+              </span>
+              <span className="hidden sm:inline md:hidden text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap">
+                Sudah Masuk
               </span>
               <button
                 type="button"
                 onClick={onSignOut}
-                title="Keluar akun personil"
-                aria-label="Keluar akun personil"
-                className="p-1.5 rounded-md text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/15 transition-colors"
+                title={`Keluar (${currentUser.displayName || currentUser.email || 'Personil'})`}
+                aria-label="Keluar"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-700 dark:text-slate-100 bg-white/65 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 transition-colors whitespace-nowrap"
               >
-                <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+                <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Keluar</span>
               </button>
             </div>
           ) : (
@@ -113,18 +124,20 @@ export function TopBar({
               className="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap disabled:opacity-60"
             >
               <LogIn className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-              <span>{isSigningIn ? 'Masuk...' : 'Masuk Personil'}</span>
+              <span>{isSigningIn ? 'Masuk...' : 'Masuk'}</span>
             </button>
           ))}
 
-        <button
-          type="button"
-          onClick={onPrimaryAction}
-          className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 text-white border border-white/25 shadow-sm backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
-        >
-          <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
-          <span>{PRIMARY_ACTION_LABELS[activeSection]}</span>
-        </button>
+        {(activeSection !== 'members' || Boolean(currentUser)) && (
+          <button
+            type="button"
+            onClick={onPrimaryAction}
+            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600/90 hover:bg-blue-600 text-white border border-white/25 shadow-sm backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 dark:focus-visible:ring-offset-slate-900"
+          >
+            <Plus className="w-4 h-4 shrink-0" aria-hidden="true" />
+            <span>{PRIMARY_ACTION_LABELS[activeSection]}</span>
+          </button>
+        )}
       </div>
     </header>
   );

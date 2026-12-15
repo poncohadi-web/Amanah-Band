@@ -2,9 +2,11 @@ import { User } from 'firebase/auth';
 import {
   ArrowRight,
   Calendar,
+  CheckCircle2,
   Download,
   Edit3,
   ImagePlus,
+  Lock,
   LogIn,
   Maximize2,
   Play,
@@ -694,15 +696,35 @@ export function OverviewView({
         </div>
 
         <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            Saldo Kas Band
+          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
+            <span>Saldo Kas Band</span>
+            {!currentUser && <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />}
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {formatRupiah(totalBalance)}
-          </div>
-          <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            Akumulasi buku kas band
-          </div>
+          {currentUser ? (
+            <>
+              <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
+                {formatRupiah(totalBalance)}
+              </div>
+              <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
+                Akumulasi buku kas band
+              </div>
+            </>
+          ) : (
+            <div className="mt-2 space-y-2">
+              <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
+                Khusus Personel Login
+              </div>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isSigningIn}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-blue-600/90 hover:bg-blue-600 text-white transition-colors disabled:opacity-60"
+              >
+                <LogIn className="w-3 h-3" aria-hidden="true" />
+                <span>{isSigningIn ? 'Masuk...' : 'Masuk untuk Lihat'}</span>
+              </button>
+            </div>
+          )}
         </div>
       </section>
 
@@ -853,7 +875,17 @@ export function OverviewView({
               </button>
             </div>
             <form onSubmit={handleSaveProfile} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-              {!currentUser && (
+              {currentUser ? (
+                <div className="px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200">
+                  <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                  <span className="truncate">
+                    Sudah masuk sebagai{' '}
+                    <strong className="font-semibold">
+                      {currentUser.displayName || currentUser.email || 'Personil Band'}
+                    </strong>
+                  </span>
+                </div>
+              ) : (
                 <div className="p-3 rounded-lg border border-blue-500/30 bg-blue-50/75 dark:bg-blue-950/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed">
                     Masuk dengan akun Google agar perubahan profil band tersinkron ke semua personil.

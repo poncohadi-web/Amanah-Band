@@ -1,4 +1,17 @@
-import { Camera, Edit2, Plus, Smartphone, Trash2, Upload, UserPlus, X } from 'lucide-react';
+import { User } from 'firebase/auth';
+import {
+  Camera,
+  CheckCircle2,
+  Edit2,
+  Lock,
+  LogIn,
+  Plus,
+  Smartphone,
+  Trash2,
+  Upload,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import { useRef, useState } from 'react';
 import { BandMember, BandProfile, FinanceEntry, FinanceType, MemberStatus } from '../types/band';
 import { formatDateId, formatRupiah } from '../utils/formatters';
@@ -49,6 +62,9 @@ interface MembersFinanceViewProps {
   onAddFinance: (entry: Omit<FinanceEntry, 'id'>) => void;
   onDeleteFinance: (id: string) => void;
   modalTriggerCount: number;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
 }
 
 export function MembersFinanceView({
@@ -62,6 +78,9 @@ export function MembersFinanceView({
   onAddFinance,
   onDeleteFinance,
   modalTriggerCount,
+  currentUser,
+  isSigningIn,
+  onSignIn,
 }: MembersFinanceViewProps) {
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
@@ -70,7 +89,9 @@ export function MembersFinanceView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    setIsFinanceModalOpen(true);
+    if (currentUser) {
+      setIsFinanceModalOpen(true);
+    }
   }
 
   const totalIncome = finance
@@ -220,25 +241,69 @@ export function MembersFinanceView({
       <section className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl overflow-hidden">
           <div className="px-6 py-4 border-b border-white/45 dark:border-white/10 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Buku Kas Band
+              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <span>Buku Kas Band</span>
+                {!currentUser && (
+                  <Lock className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                )}
               </h2>
-              <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 mt-0.5">
-                Saldo: <span className="font-semibold text-slate-900 dark:text-slate-100">{formatRupiah(balance)}</span> · Masuk{' '}
-                {formatRupiah(totalIncome)} · Keluar {formatRupiah(totalExpense)}
-              </div>
+              {currentUser ? (
+                <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+                  <span>
+                    Saldo:{' '}
+                    <span className="font-semibold text-slate-900 dark:text-slate-100">
+                      {formatRupiah(balance)}
+                    </span>
+                  </span>
+                  <span>· Masuk {formatRupiah(totalIncome)}</span>
+                  <span>· Keluar {formatRupiah(totalExpense)}</span>
+                  <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-sans">
+                    · <CheckCircle2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    Akses Personel
+                  </span>
+                </div>
+              ) : (
+                <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                  Hanya dapat dilihat oleh personel yang sudah login
+                </div>
+              )}
             </div>
-            <button
-              type="button"
-              onClick={() => setIsFinanceModalOpen(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900/85 dark:bg-white/85 text-white dark:text-slate-950 border border-white/20 dark:border-white/40 hover:bg-slate-900 dark:hover:bg-white backdrop-blur-sm transition-colors whitespace-nowrap"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Catat Transaksi</span>
-            </button>
+            {currentUser && (
+              <button
+                type="button"
+                onClick={() => setIsFinanceModalOpen(true)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg bg-slate-900/85 dark:bg-white/85 text-white dark:text-slate-950 border border-white/20 dark:border-white/40 hover:bg-slate-900 dark:hover:bg-white backdrop-blur-sm transition-colors whitespace-nowrap"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Catat Transaksi</span>
+              </button>
+            )}
           </div>
 
-          {finance.length === 0 ? (
+          {!currentUser ? (
+            <div className="p-8 sm:p-10 text-center space-y-4">
+              <div className="w-11 h-11 rounded-full mx-auto bg-blue-50/90 dark:bg-blue-950/50 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
+                <Lock className="w-5 h-5" aria-hidden="true" />
+              </div>
+              <div className="space-y-1 max-w-md mx-auto">
+                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                  Saldo Kas & Buku Kas Band Terkunci
+                </h3>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Masuk dengan akun Google untuk melihat saldo kas, riwayat transaksi, serta mencatat pemasukan atau pengeluaran band.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onSignIn}
+                disabled={isSigningIn}
+                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60"
+              >
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan Google'}</span>
+              </button>
+            </div>
+          ) : finance.length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
               Belum ada catatan pemasukan atau pengeluaran kas band.
             </div>
@@ -299,7 +364,7 @@ export function MembersFinanceView({
       </section>
 
       {/* Add Finance Modal */}
-      {isFinanceModalOpen && (
+      {isFinanceModalOpen && currentUser && (
         <FinanceFormModal
           onClose={() => setIsFinanceModalOpen(false)}
           onSave={(payload) => {
@@ -410,6 +475,7 @@ function FinanceFormModal({
             <input
               type="text"
               required
+              maxLength={160}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Contoh: Sewa Studio Latihan 2 Jam"
@@ -425,6 +491,7 @@ function FinanceFormModal({
               <input
                 type="text"
                 required
+                maxLength={60}
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-3 py-2 text-sm rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
@@ -436,7 +503,8 @@ function FinanceFormModal({
               </label>
               <input
                 type="number"
-                min={1000}
+                min={1}
+                max={1000000000}
                 required
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}

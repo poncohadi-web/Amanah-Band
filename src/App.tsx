@@ -1366,9 +1366,6 @@ export default function App() {
               schedules={schedules}
               songs={songs}
               setlists={setlists}
-              gear={gear}
-              members={members}
-              finance={finance}
               onNavigate={setActiveSection}
               onCreateSchedule={() => {
                 setPendingNewSchedule(true);

@@ -1,12 +1,12 @@
 import { User } from 'firebase/auth';
 import {
   ArrowRight,
+  BookOpen,
   Calendar,
   CheckCircle2,
   Download,
   Edit3,
   ImagePlus,
-  Lock,
   LogIn,
   Maximize2,
   Play,
@@ -17,16 +17,13 @@ import {
 } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import {
-  BandMember,
   BandProfile,
-  FinanceEntry,
-  GearItem,
   NavSection,
   ScheduleEvent,
   Setlist,
   Song,
 } from '../types/band';
-import { formatDateId, formatDuration, formatRupiah } from '../utils/formatters';
+import { formatDateId, formatDuration } from '../utils/formatters';
 import { AnimatedBandLogo } from './AnimatedBandLogo';
 import { BandNameText } from './BandNameText';
 import { ResilientImage } from './ResilientImage';
@@ -40,9 +37,6 @@ interface OverviewViewProps {
   schedules: ScheduleEvent[];
   songs: Song[];
   setlists: Setlist[];
-  gear: GearItem[];
-  members: BandMember[];
-  finance: FinanceEntry[];
   onNavigate: (section: NavSection) => void;
   onCreateSchedule: () => void;
   onOpenStageMode: (setlistId: string) => void;
@@ -209,9 +203,6 @@ export function OverviewView({
   schedules,
   songs,
   setlists,
-  gear,
-  members,
-  finance,
   onNavigate,
   onCreateSchedule,
   onOpenStageMode,
@@ -266,16 +257,6 @@ export function OverviewView({
     );
 
   const nextGig = upcomingEvents.find((ev) => ev.category === 'gig') || upcomingEvents[0];
-  const rehearsalCount = schedules.filter(
-    (ev) => ev.category === 'rehearsal' && ev.status !== 'cancelled',
-  ).length;
-  const readySongsCount = songs.filter((s) => s.readiness === 'ready').length;
-  const packedCount = gear.filter((g) => g.packed).length;
-
-  const totalBalance = finance.reduce(
-    (sum, item) => (item.type === 'income' ? sum + item.amount : sum - item.amount),
-    0,
-  );
 
   const primarySetlist = setlists[0];
   const songsById = Object.fromEntries(songs.map((s) => [s.id, s]));
@@ -657,74 +638,41 @@ export function OverviewView({
         </div>
       </section>
 
-      {/* 4-Column Operational KPI Strip */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            Agenda Mendatang
+      {/* Sinopsis Amanah Band */}
+      <section className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl overflow-hidden">
+        <div className="px-6 py-4 border-b border-white/45 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <BookOpen className="w-4 h-4 text-[#EA580C] dark:text-[#FF7A38] shrink-0" aria-hidden="true" />
+            <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+              Sinopsis Amanah Band
+            </h3>
           </div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {upcomingEvents.length}
-          </div>
-          <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            {rehearsalCount} sesi latihan terjadwal
-          </div>
+          <span className="text-xs text-slate-600 dark:text-slate-300">
+            Perum Grand Permata Residence · Tambun Utara
+          </span>
         </div>
-
-        <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            Repertoar Lagu
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {readySongsCount} / {songs.length}
-          </div>
-          <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            Lagu berstatus siap panggung
-          </div>
-        </div>
-
-        <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-600 dark:text-slate-300">
-            Kesiapan Load-Out Alat
-          </div>
-          <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-            {packedCount} / {gear.length}
-          </div>
-          <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-            Perlengkapan sudah dikemas
-          </div>
-        </div>
-
-        <div className="bg-white/48 dark:bg-slate-900/48 backdrop-blur-xl backdrop-saturate-150 border border-white/60 dark:border-white/12 shadow-[0_8px_28px_rgba(15,23,42,0.07),inset_0_1px_0_rgba(255,255,255,0.5)] dark:shadow-[0_8px_28px_rgba(2,6,23,0.45),inset_0_1px_0_rgba(255,255,255,0.07)] rounded-xl p-5">
-          <div className="flex items-center justify-between gap-2 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <span>Saldo Kas Band</span>
-            {!currentUser && <Lock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />}
-          </div>
-          {currentUser ? (
-            <>
-              <div className="mt-2 text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
-                {formatRupiah(totalBalance)}
-              </div>
-              <div className="mt-1 text-xs text-slate-600 dark:text-slate-300">
-                Akumulasi buku kas band
-              </div>
-            </>
-          ) : (
-            <div className="mt-2 space-y-2">
-              <div className="text-sm font-semibold text-slate-700 dark:text-slate-200">
-                Khusus Personel Login (gmail.com)
-              </div>
-              <button
-                type="button"
-                onClick={onSignIn}
-                disabled={isSigningIn}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-md bg-blue-600/90 hover:bg-blue-600 text-white transition-colors disabled:opacity-60"
-              >
-                <LogIn className="w-3 h-3" aria-hidden="true" />
-                <span>{isSigningIn ? 'Masuk...' : 'Masuk gmail.com'}</span>
-              </button>
-            </div>
-          )}
+        <div className="p-6 space-y-3.5 text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+          <h4 className="text-base sm:text-lg font-semibold text-[#1E3A8A] dark:text-[#60A5FA] leading-snug">
+            Dari Tetangga Menjadi Saudara dalam Nada: Kisah Terbentuknya Amanah Band
+          </h4>
+          <p>
+            Setiap karya besar sering kali lahir dari niat baik yang sederhana. Begitu pula dengan Amanah Band. Band ini tidak dibentuk di balik meja produser atau audisi besar, melainkan tumbuh dari kehangatan persaudaraan antarwarga di Perum Grand Permata Residence, Desa Sriamur, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.
+          </p>
+          <p>
+            Semuanya bermula dari sebuah proyek musik dadakan. Saat itu, lingkungan perumahan kami tengah bersiap menyambut momen istimewa: peringatan Maulid Nabi Muhammad SAW sekaligus perayaan Milad TPA Darurrahman yang ke-8. Untuk memeriahkan acara dan menghadirkan suasana yang penuh makna, tercetuslah ide untuk membentuk sebuah grup musik pengisi acara.
+          </p>
+          <p>
+            Sebagai warga yang tinggal di lingkungan perumahan yang sama, kami memang sudah saling mengenal. Namun, proyek acara tersebut mempertemukan kami pada satu titik temu yang sama, yaitu kecintaan dan hobi di bidang musik. Dari sekadar obrolan santai antarwarga, kami mulai mengumpulkan alat musik, menyusun aransemen, dan berlatih bersama di sela-sela kesibukan masing-masing.
+          </p>
+          <p>
+            Latihan demi latihan ternyata melahirkan sesuatu yang lebih dari sekadar persiapan tampil. Harmoni yang tercipta bukan hanya dari petikan gitar, ketukan drum, atau alunan vokal, tetapi juga dari rasa kebersamaan yang semakin erat. Nama Amanah pun dipilih sebagai pengingat bahwa bermusik bagi kami adalah sebuah tanggung jawab untuk menyampaikan pesan kebaikan, menyebarkan energi positif, dan mempererat silaturahmi.
+          </p>
+          <p>
+            Penampilan perdana di panggung Maulid Nabi dan Milad TPA Darurrahman ke-8 menjadi titik awal yang tak terlupakan. Melihat antusiasme warga serta kebahagiaan anak-anak TPA membuat kami sadar bahwa kebersamaan ini terlalu sayang jika hanya berhenti pada satu acara saja.
+          </p>
+          <p>
+            Kini, Amanah Band terus melangkah maju sebagai wadah kreativitas warga Grand Permata Residence. Berbekal hobi yang sama dan semangat kebersamaan, kami siap terus berkarya, menghibur, dan menebarkan inspirasi lewat musik.
+          </p>
         </div>
       </section>
 

@@ -30,8 +30,8 @@ const NAV_ITEMS: { id: NavSection; label: string; icon: typeof LayoutDashboard }
   { id: 'setlist', label: 'Setlist & Lagu', icon: ListMusic },
   { id: 'gear', label: 'Perlengkapan', icon: PackageCheck },
   { id: 'members', label: 'Personel & Kas', icon: Users },
-  { id: 'documentation', label: 'Foto Dokumentasi', icon: Camera },
-  { id: 'videos', label: 'Upload Video', icon: Video },
+  { id: 'documentation', label: 'Photo', icon: Camera },
+  { id: 'videos', label: 'Video', icon: Video },
 ];
 
 export function Sidebar({

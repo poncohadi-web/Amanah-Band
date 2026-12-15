@@ -162,6 +162,9 @@ export default function App() {
       const revanJan172027Synced = window.localStorage.getItem(
         'ruangband_schedule_revan_date_20270117_v11',
       );
+      const latihan20261219Synced = window.localStorage.getItem(
+        'ruangband_schedule_latihan_20261219_v12',
+      );
       if (
         !schedulesEmptySynced ||
         !revanScheduleSynced ||
@@ -171,7 +174,8 @@ export default function App() {
         !removeLatihan20261202Synced ||
         !latihan20261206Synced ||
         !latihan20261213Synced ||
-        !revanJan172027Synced
+        !revanJan172027Synced ||
+        !latihan20261219Synced
       ) {
         window.localStorage.setItem('ruangband_schedules_empty_v1', '1');
         window.localStorage.setItem('ruangband_schedule_revan_v2', '1');
@@ -182,6 +186,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_schedule_latihan_20261206_v9', '1');
         window.localStorage.setItem('ruangband_schedule_latihan_20261213_v10', '1');
         window.localStorage.setItem('ruangband_schedule_revan_date_20270117_v11', '1');
+        window.localStorage.setItem('ruangband_schedule_latihan_20261219_v12', '1');
         const defaultSampleIds = new Set(['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6']);
         setSchedules((prev) => {
           const cleaned = prev
@@ -200,7 +205,11 @@ export default function App() {
               if (updated.id === 'ev-latihan-20261206') {
                 updated = {
                   ...updated,
-                  date: !latihan20261213Synced ? '2026-12-13' : updated.date,
+                  date: !latihan20261219Synced
+                    ? '2026-12-19'
+                    : !latihan20261213Synced
+                      ? '2026-12-13'
+                      : updated.date,
                   venue:
                     'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',
                 };
@@ -832,6 +841,9 @@ export default function App() {
       const removeMp4FilesSynced = window.localStorage.getItem(
         'ruangband_videos_remove_mp4_files_v12',
       );
+      const hutRi81YoutubeSynced = window.localStorage.getItem(
+        'ruangband_videos_hut_ri_81_youtube_v13',
+      );
       if (
         !videoSynced ||
         !compressedSynced ||
@@ -844,7 +856,8 @@ export default function App() {
         !hubbukaFiQalbiYoutubeSynced ||
         !nov152025VideosSynced ||
         !aug292026VideosSynced ||
-        !removeMp4FilesSynced
+        !removeMp4FilesSynced ||
+        !hutRi81YoutubeSynced
       ) {
         window.localStorage.setItem('ruangband_videos_mari_berserah_v1', '1');
         window.localStorage.setItem('ruangband_videos_mari_berserah_compressed_v2', '1');
@@ -858,6 +871,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_videos_nov15_2025_v10', '1');
         window.localStorage.setItem('ruangband_videos_aug29_2026_v11', '1');
         window.localStorage.setItem('ruangband_videos_remove_mp4_files_v12', '1');
+        window.localStorage.setItem('ruangband_videos_hut_ri_81_youtube_v13', '1');
         setVideos((prev) => {
           const filteredPrev = prev
             .filter(

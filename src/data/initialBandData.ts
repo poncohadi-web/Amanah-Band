@@ -639,7 +639,7 @@ export const INITIAL_SCHEDULES: ScheduleEvent[] = [
     id: 'ev-latihan-20261206',
     title: 'Latihan Rutin Amanah Band',
     category: 'rehearsal',
-    date: '2026-12-13',
+    date: '2026-12-19',
     startTime: '09:00',
     endTimeLabel: 'selesai',
     venue: 'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',
@@ -866,6 +866,28 @@ export const INITIAL_VIDEOS: VideoItem[] = [
       'Penampilan live Amanah Band membawakan lagu Hubbuka Fi Qalbi di acara Maulid Nabi Muhammad SAW & Milad ke-9 TPA Darurrahman.',
     sourceType: 'youtube',
     youtubeUrl: 'https://youtu.be/OXLStQZfyZQ?si=Hvq05vhYamOTLq69',
+  },
+  {
+    id: 'vid-bendera-hut-ri-81-youtube-20260829',
+    title: 'Cokelat - Bendera',
+    category: 'gig',
+    date: '2026-08-29',
+    location: 'Lapangan Fasos RT 10 Grand Permata Residence',
+    notes:
+      'Penampilan live Amanah Band membawakan lagu Cokelat - Bendera di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+    sourceType: 'youtube',
+    youtubeUrl: 'https://youtu.be/0VSweWA6v9E?si=N-eJb5MgfLjlI8ks',
+  },
+  {
+    id: 'vid-wonder-woman-hut-ri-81-youtube-20260829',
+    title: 'Mulan Jameela - Wonder Woman',
+    category: 'gig',
+    date: '2026-08-29',
+    location: 'Lapangan Fasos RT 10 Grand Permata Residence',
+    notes:
+      'Penampilan live Amanah Band membawakan lagu Mulan Jameela - Wonder Woman di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+    sourceType: 'youtube',
+    youtubeUrl: 'https://youtu.be/12Gd_1B8SEU?si=-1egOBgXShq0Rv_G',
   },
 ];
 

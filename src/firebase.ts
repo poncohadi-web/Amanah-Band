@@ -1,9 +1,16 @@
 import { initializeApp } from 'firebase/app';
 import {
+  createUserWithEmailAndPassword,
   getAuth,
   GoogleAuthProvider,
+  reload,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
+  User,
   UserCredential,
 } from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
@@ -93,6 +100,60 @@ export async function signInWithGoogle(): Promise<UserCredential> {
     throw new Error('NON_GMAIL_ACCOUNT');
   }
   return credential;
+}
+
+export async function signInWithEmailPassword(
+  email: string,
+  password: string,
+): Promise<UserCredential> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!isGmailAccount(normalizedEmail)) {
+    throw new Error('NON_GMAIL_ACCOUNT');
+  }
+  const credential = await signInWithEmailAndPassword(auth, normalizedEmail, password);
+  if (!isGmailAccount(credential.user.email)) {
+    await signOut(auth);
+    throw new Error('NON_GMAIL_ACCOUNT');
+  }
+  return credential;
+}
+
+export async function registerWithEmailPassword(
+  email: string,
+  password: string,
+  displayName?: string,
+): Promise<UserCredential> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!isGmailAccount(normalizedEmail)) {
+    throw new Error('NON_GMAIL_ACCOUNT');
+  }
+  const credential = await createUserWithEmailAndPassword(auth, normalizedEmail, password);
+  const cleanName = displayName?.trim().slice(0, 100);
+  if (cleanName) {
+    await updateProfile(credential.user, { displayName: cleanName });
+  }
+  await sendEmailVerification(credential.user);
+  return credential;
+}
+
+export async function resendVerificationEmail(user: User): Promise<void> {
+  await sendEmailVerification(user);
+}
+
+export async function refreshEmailVerification(user: User): Promise<User | null> {
+  await reload(user);
+  const current = auth.currentUser;
+  if (!current) return null;
+  await current.getIdToken(true);
+  return current;
+}
+
+export async function resetPasswordWithEmail(email: string): Promise<void> {
+  const normalizedEmail = email.trim().toLowerCase();
+  if (!isGmailAccount(normalizedEmail)) {
+    throw new Error('NON_GMAIL_ACCOUNT');
+  }
+  await sendPasswordResetEmail(auth, normalizedEmail);
 }
 
 export function signOutBand(): Promise<void> {

@@ -9,6 +9,7 @@ interface TopBarProps {
   onOpenMobileMenu: () => void;
   onPrimaryAction: () => void;
   currentUser: User | null;
+  unverifiedUser?: User | null;
   authReady: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
@@ -41,6 +42,7 @@ export function TopBar({
   onOpenMobileMenu,
   onPrimaryAction,
   currentUser,
+  unverifiedUser,
   authReady,
   isSigningIn,
   onSignIn,
@@ -109,6 +111,25 @@ export function TopBar({
                 type="button"
                 onClick={onSignOut}
                 title={`Keluar (${currentUser.displayName || currentUser.email || 'Personil'})`}
+                aria-label="Keluar"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-700 dark:text-slate-100 bg-white/65 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 transition-colors whitespace-nowrap"
+              >
+                <LogOut className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span>Keluar</span>
+              </button>
+            </div>
+          ) : unverifiedUser ? (
+            <div className="flex items-center gap-1.5 pl-2 pr-1 py-1 rounded-lg border border-amber-500/45 bg-amber-50/80 dark:bg-amber-950/45 backdrop-blur-sm">
+              <button
+                type="button"
+                onClick={onSignIn}
+                className="text-xs font-medium text-amber-900 dark:text-amber-200 hover:underline whitespace-nowrap"
+              >
+                Verifikasi Gmail
+              </button>
+              <button
+                type="button"
+                onClick={onSignOut}
                 aria-label="Keluar"
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-700 dark:text-slate-100 bg-white/65 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 transition-colors whitespace-nowrap"
               >

@@ -8,6 +8,7 @@ import { CheckCircle2, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { DocumentationView } from './components/DocumentationView';
 import { GearView } from './components/GearView';
+import { LoginModal } from './components/LoginModal';
 import { MembersFinanceView } from './components/MembersFinanceView';
 import { OverviewView } from './components/OverviewView';
 import { ScheduleView } from './components/ScheduleView';
@@ -29,7 +30,17 @@ import {
   INITIAL_UPLOADED_PHOTOS,
   INITIAL_VIDEOS,
 } from './data/initialBandData';
-import { auth, isGmailAccount, signInWithGoogle, signOutBand } from './firebase';
+import {
+  auth,
+  isGmailAccount,
+  refreshEmailVerification,
+  registerWithEmailPassword,
+  resendVerificationEmail,
+  resetPasswordWithEmail,
+  signInWithEmailPassword,
+  signInWithGoogle,
+  signOutBand,
+} from './firebase';
 import {
   createSharedFinanceEntry,
   createSharedSchedule,
@@ -933,6 +944,8 @@ export default function App() {
 
   const [authReady, setAuthReady] = useState(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [unverifiedUser, setUnverifiedUser] = useState<User | null>(null);
+  const [loginModalOpen, setLoginModalOpen] = useState(false);
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [workspaceReadyUid, setWorkspaceReadyUid] = useState<string | null>(null);
   const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
@@ -955,11 +968,20 @@ export default function App() {
       if (user && !isGmailAccount(user.email)) {
         void signOutBand();
         setCurrentUser(null);
+        setUnverifiedUser(null);
         setWorkspaceReadyUid(null);
         setAuthReady(true);
         setAuthNoticeError('Login hanya dapat menggunakan akun @gmail.com.');
         return;
       }
+      if (user && !user.emailVerified) {
+        setCurrentUser(null);
+        setUnverifiedUser(user);
+        setWorkspaceReadyUid(null);
+        setAuthReady(true);
+        return;
+      }
+      setUnverifiedUser(null);
       setCurrentUser(user);
       setAuthReady(true);
       if (!user) {
@@ -1038,39 +1060,99 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [authNoticeError]);
 
-  const handleSignIn = async () => {
-    if (isSigningIn) return;
+  const handleOpenLoginModal = () => {
+    setAuthNoticeError(null);
+    setLoginModalOpen(true);
+  };
+
+  const handleLoginEmailPassword = async (email: string, password: string) => {
     setIsSigningIn(true);
     setAuthNoticeError(null);
     try {
-      const credential = await signInWithGoogle();
-      const label =
-        credential.user.displayName || credential.user.email || 'Personil Amanah Band';
-      setLoginNoticeName(label);
-    } catch (err: unknown) {
-      if (err instanceof Error && err.message === 'NON_GMAIL_ACCOUNT') {
-        setAuthNoticeError('Login hanya diperbolehkan menggunakan akun @gmail.com.');
+      const credential = await signInWithEmailPassword(email, password);
+      if (credential.user.emailVerified) {
+        setUnverifiedUser(null);
+        setCurrentUser(credential.user);
+        setLoginModalOpen(false);
+        const label =
+          credential.user.displayName || credential.user.email || 'Personil Amanah Band';
+        setLoginNoticeName(label);
       } else {
-        const code =
-          typeof err === 'object' && err !== null && 'code' in err
-            ? String((err as { code?: unknown }).code)
-            : '';
-        if (
-          code !== 'auth/popup-closed-by-user' &&
-          code !== 'auth/cancelled-popup-request'
-        ) {
-          console.error('Google sign-in error:', err);
-        }
+        setCurrentUser(null);
+        setUnverifiedUser(credential.user);
       }
     } finally {
       setIsSigningIn(false);
     }
   };
 
+  const handleRegisterEmailPassword = async (
+    email: string,
+    password: string,
+    displayName?: string,
+  ) => {
+    setIsSigningIn(true);
+    setAuthNoticeError(null);
+    try {
+      const credential = await registerWithEmailPassword(email, password, displayName);
+      setCurrentUser(null);
+      setUnverifiedUser(credential.user);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleResetPassword = async (email: string) => {
+    setIsSigningIn(true);
+    try {
+      await resetPasswordWithEmail(email);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleGoogleSignIn = async () => {
+    if (isSigningIn) return;
+    setIsSigningIn(true);
+    setAuthNoticeError(null);
+    try {
+      const credential = await signInWithGoogle();
+      setUnverifiedUser(null);
+      setCurrentUser(credential.user);
+      setLoginModalOpen(false);
+      const label =
+        credential.user.displayName || credential.user.email || 'Personil Amanah Band';
+      setLoginNoticeName(label);
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!unverifiedUser) return;
+    await resendVerificationEmail(unverifiedUser);
+  };
+
+  const handleCheckVerification = async (): Promise<boolean> => {
+    if (!unverifiedUser) return false;
+    const refreshed = await refreshEmailVerification(unverifiedUser);
+    if (refreshed && refreshed.emailVerified) {
+      setUnverifiedUser(null);
+      setCurrentUser(refreshed);
+      setLoginModalOpen(false);
+      const label = refreshed.displayName || refreshed.email || 'Personil Amanah Band';
+      setLoginNoticeName(label);
+      return true;
+    }
+    return false;
+  };
+
   const handleSignOut = async () => {
     try {
       setLoginNoticeName(null);
       setAuthNoticeError(null);
+      setUnverifiedUser(null);
+      setCurrentUser(null);
       await signOutBand();
     } catch (err) {
       console.error('Sign-out error:', err);
@@ -1218,13 +1300,40 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onPrimaryAction={handlePrimaryAction}
           currentUser={currentUser}
+          unverifiedUser={unverifiedUser}
           authReady={authReady}
           isSigningIn={isSigningIn}
-          onSignIn={() => void handleSignIn()}
+          onSignIn={handleOpenLoginModal}
           onSignOut={() => void handleSignOut()}
         />
 
         <main className="flex-1 px-4 sm:px-6 lg:px-8 py-6 max-w-7xl w-full mx-auto">
+          {unverifiedUser && !loginModalOpen && (
+            <div className="mb-5 p-3.5 rounded-xl border border-amber-500/45 bg-amber-50/85 dark:bg-amber-950/45 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
+              <p className="leading-relaxed">
+                Akun <strong className="font-semibold">{unverifiedUser.email}</strong> belum
+                diverifikasi. Klik link verifikasi di Gmail Anda untuk mengaktifkan akses Kas &
+                sinkronisasi Band.
+              </p>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={handleOpenLoginModal}
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg bg-amber-600 hover:bg-amber-700 text-white transition-colors whitespace-nowrap"
+                >
+                  Verifikasi Email
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  className="px-3 py-1.5 text-xs font-medium rounded-lg border border-amber-600/30 bg-white/70 dark:bg-white/10 text-amber-900 dark:text-amber-100 hover:bg-white transition-colors whitespace-nowrap"
+                >
+                  Keluar
+                </button>
+              </div>
+            </div>
+          )}
+
           {activeSection === 'overview' && (
             <OverviewView
               bandProfile={bandProfile}
@@ -1245,7 +1354,7 @@ export default function App() {
               onOpenStageMode={(id) => setStageSetlistId(id)}
               currentUser={currentUser}
               isSigningIn={isSigningIn}
-              onSignIn={() => void handleSignIn()}
+              onSignIn={handleOpenLoginModal}
             />
           )}
 
@@ -1262,7 +1371,7 @@ export default function App() {
               onAutoOpenHandled={() => setPendingNewSchedule(false)}
               currentUser={currentUser}
               isSigningIn={isSigningIn}
-              onSignIn={() => void handleSignIn()}
+              onSignIn={handleOpenLoginModal}
             />
           )}
 
@@ -1344,7 +1453,7 @@ export default function App() {
               modalTriggerCount={financeTrigger}
               currentUser={currentUser}
               isSigningIn={isSigningIn}
-              onSignIn={() => void handleSignIn()}
+              onSignIn={handleOpenLoginModal}
             />
           )}
 
@@ -1470,6 +1579,19 @@ export default function App() {
           </button>
         </div>
       )}
+      <LoginModal
+        isOpen={loginModalOpen}
+        isSigningIn={isSigningIn}
+        unverifiedUser={unverifiedUser}
+        onClose={() => setLoginModalOpen(false)}
+        onLoginEmailPassword={handleLoginEmailPassword}
+        onRegisterEmailPassword={handleRegisterEmailPassword}
+        onResetPassword={handleResetPassword}
+        onLoginGoogle={handleGoogleSignIn}
+        onResendVerification={handleResendVerification}
+        onCheckVerification={handleCheckVerification}
+        onSignOut={handleSignOut}
+      />
     </div>
   );
 }

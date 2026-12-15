@@ -12,7 +12,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { BandMember, BandProfile, FinanceEntry, FinanceType, MemberStatus } from '../types/band';
 import { formatDateId, formatRupiah } from '../utils/formatters';
 import { ResilientImage } from './ResilientImage';
@@ -170,43 +170,56 @@ export function MembersFinanceView({
                 </div>
 
                 <div className="pt-3 border-t border-white/45 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
-                  <div className="inline-flex items-center gap-1.5 min-w-0">
-                    {formatTelDigits(member.phone) ? (
-                      <a
-                        href={`tel:${formatTelDigits(member.phone)}`}
-                        title={`Telepon ${member.name}`}
-                        className="inline-flex items-center gap-1 font-mono tabular-nums text-[#EA580C] dark:text-[#FF7A38] hover:text-[#C2410C] dark:hover:text-[#FF9E66] transition-colors truncate"
-                      >
-                        <Smartphone
-                          className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#3B82F6] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{member.phone}</span>
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#EA580C] dark:text-[#FF7A38] truncate">
-                        <Smartphone
-                          className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#3B82F6] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <span className="truncate">{member.phone}</span>
-                      </span>
-                    )}
-                    {formatWhatsAppDigits(member.phone) ? (
-                      <a
-                        href={`https://wa.me/${formatWhatsAppDigits(member.phone)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={`Chat WhatsApp ${member.name}`}
-                        aria-label={`Chat WhatsApp ${member.name}`}
-                        className="inline-flex items-center justify-center p-0.5 rounded hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 transition-colors shrink-0"
-                      >
+                  {currentUser ? (
+                    <div className="inline-flex items-center gap-1.5 min-w-0">
+                      {formatTelDigits(member.phone) ? (
+                        <a
+                          href={`tel:${formatTelDigits(member.phone)}`}
+                          title={`Telepon ${member.name}`}
+                          className="inline-flex items-center gap-1 font-mono tabular-nums text-[#EA580C] dark:text-[#FF7A38] hover:text-[#C2410C] dark:hover:text-[#FF9E66] transition-colors truncate"
+                        >
+                          <Smartphone
+                            className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#3B82F6] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{member.phone}</span>
+                        </a>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 font-mono tabular-nums text-[#EA580C] dark:text-[#FF7A38] truncate">
+                          <Smartphone
+                            className="w-3.5 h-3.5 text-[#1E3A8A] dark:text-[#3B82F6] shrink-0"
+                            aria-hidden="true"
+                          />
+                          <span className="truncate">{member.phone}</span>
+                        </span>
+                      )}
+                      {formatWhatsAppDigits(member.phone) ? (
+                        <a
+                          href={`https://wa.me/${formatWhatsAppDigits(member.phone)}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Chat WhatsApp ${member.name}`}
+                          aria-label={`Chat WhatsApp ${member.name}`}
+                          className="inline-flex items-center justify-center p-0.5 rounded hover:bg-emerald-50/70 dark:hover:bg-emerald-950/40 transition-colors shrink-0"
+                        >
+                          <WhatsAppLogo className="w-4 h-4 shrink-0" />
+                        </a>
+                      ) : (
                         <WhatsAppLogo className="w-4 h-4 shrink-0" />
-                      </a>
-                    ) : (
-                      <WhatsAppLogo className="w-4 h-4 shrink-0" />
-                    )}
-                  </div>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      disabled={isSigningIn}
+                      title="Masuk untuk melihat nomor WhatsApp personel"
+                      className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors min-w-0 truncate disabled:opacity-60"
+                    >
+                      <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span className="truncate">No. WA terkunci (Login)</span>
+                    </button>
+                  )}
                   <div className="inline-flex items-center gap-1 shrink-0">
                     <button
                       type="button"
@@ -380,6 +393,9 @@ export function MembersFinanceView({
           initial={editingMember}
           uploadedPhotos={uploadedPhotos}
           onAddUploadedPhoto={onAddUploadedPhoto}
+          currentUser={currentUser}
+          isSigningIn={isSigningIn}
+          onSignIn={onSignIn}
           onClose={() => {
             setIsMemberModalOpen(false);
             setEditingMember(null);
@@ -568,23 +584,37 @@ function MemberFormModal({
   initial,
   uploadedPhotos,
   onAddUploadedPhoto,
+  currentUser,
+  isSigningIn,
+  onSignIn,
   onClose,
   onSave,
 }: {
   initial: BandMember | null;
   uploadedPhotos: string[];
   onAddUploadedPhoto: (url: string) => void;
+  currentUser: User | null;
+  isSigningIn: boolean;
+  onSignIn: () => void;
   onClose: () => void;
   onSave: (member: Omit<BandMember, 'id'>) => void;
 }) {
   const [name, setName] = useState(initial?.name ?? '');
   const [role, setRole] = useState(initial?.role ?? '');
   const [instrument, setInstrument] = useState(initial?.instrument ?? '');
-  const [phone, setPhone] = useState(initial?.phone ?? '');
+  const [phone, setPhone] = useState(currentUser ? (initial?.phone ?? '') : '');
   const [status, setStatus] = useState<MemberStatus>(initial?.status ?? 'session');
   const [avatarUrl, setAvatarUrl] = useState(initial?.avatarUrl ?? '');
   const [uploadError, setUploadError] = useState('');
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (currentUser) {
+      setPhone(initial?.phone ?? '');
+    } else {
+      setPhone('');
+    }
+  }, [currentUser, initial]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -606,7 +636,7 @@ function MemberFormModal({
       name: name.trim(),
       role: role.trim(),
       instrument: instrument.trim(),
-      phone: phone.trim(),
+      phone: currentUser ? phone.trim() : (initial?.phone ?? ''),
       status,
       splitPct: initial?.splitPct ?? 0,
       avatarUrl: avatarUrl.trim(),
@@ -766,14 +796,26 @@ function MemberFormModal({
                 <WhatsAppLogo className="w-3.5 h-3.5 shrink-0" />
                 <span>No. HP / WA</span>
               </label>
-              <input
-                type="text"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                placeholder="0812-..."
-                className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
-              />
+              {currentUser ? (
+                <input
+                  type="text"
+                  required
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0812-..."
+                  className="w-full px-3 py-2 text-sm font-mono rounded-lg border border-white/60 dark:border-white/15 bg-white/60 dark:bg-slate-950/50 backdrop-blur-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-600"
+                />
+              ) : (
+                <button
+                  type="button"
+                  onClick={onSignIn}
+                  disabled={isSigningIn}
+                  className="w-full px-3 py-2 text-xs font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/45 dark:bg-slate-950/40 text-slate-700 dark:text-slate-200 hover:bg-white/75 dark:hover:bg-white/15 flex items-center justify-center gap-1.5 transition-colors disabled:opacity-60"
+                >
+                  <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>{isSigningIn ? 'Masuk...' : 'Terkunci (Login)'}</span>
+                </button>
+              )}
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-200 mb-1">

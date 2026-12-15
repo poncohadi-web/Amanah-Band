@@ -869,23 +869,23 @@ export const INITIAL_VIDEOS: VideoItem[] = [
   },
   {
     id: 'vid-bendera-hut-ri-81-youtube-20260829',
-    title: 'Cokelat - Bendera',
+    title: 'Bendera - Cokelat',
     category: 'gig',
     date: '2026-08-29',
     location: 'Lapangan Fasos RT 10 Grand Permata Residence',
     notes:
-      'Penampilan live Amanah Band membawakan lagu Cokelat - Bendera di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+      'Penampilan live Amanah Band membawakan lagu Bendera - Cokelat di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
     sourceType: 'youtube',
     youtubeUrl: 'https://youtu.be/0VSweWA6v9E?si=N-eJb5MgfLjlI8ks',
   },
   {
     id: 'vid-wonder-woman-hut-ri-81-youtube-20260829',
-    title: 'Mulan Jameela - Wonder Woman',
+    title: 'Wonder Woman - Mulan Jameela',
     category: 'gig',
     date: '2026-08-29',
     location: 'Lapangan Fasos RT 10 Grand Permata Residence',
     notes:
-      'Penampilan live Amanah Band membawakan lagu Mulan Jameela - Wonder Woman di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+      'Penampilan live Amanah Band membawakan lagu Wonder Woman - Mulan Jameela di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
     sourceType: 'youtube',
     youtubeUrl: 'https://youtu.be/12Gd_1B8SEU?si=-1egOBgXShq0Rv_G',
   },

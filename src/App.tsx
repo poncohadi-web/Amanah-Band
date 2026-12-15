@@ -870,6 +870,9 @@ export default function App() {
       const hutRi81YoutubeSynced = window.localStorage.getItem(
         'ruangband_videos_hut_ri_81_youtube_v13',
       );
+      const hutRi81TitlesSynced = window.localStorage.getItem(
+        'ruangband_videos_hut_ri_81_titles_v14',
+      );
       if (
         !videoSynced ||
         !compressedSynced ||
@@ -883,7 +886,8 @@ export default function App() {
         !nov152025VideosSynced ||
         !aug292026VideosSynced ||
         !removeMp4FilesSynced ||
-        !hutRi81YoutubeSynced
+        !hutRi81YoutubeSynced ||
+        !hutRi81TitlesSynced
       ) {
         window.localStorage.setItem('ruangband_videos_mari_berserah_v1', '1');
         window.localStorage.setItem('ruangband_videos_mari_berserah_compressed_v2', '1');
@@ -898,6 +902,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_videos_aug29_2026_v11', '1');
         window.localStorage.setItem('ruangband_videos_remove_mp4_files_v12', '1');
         window.localStorage.setItem('ruangband_videos_hut_ri_81_youtube_v13', '1');
+        window.localStorage.setItem('ruangband_videos_hut_ri_81_titles_v14', '1');
         setVideos((prev) => {
           const filteredPrev = prev
             .filter(
@@ -912,14 +917,32 @@ export default function App() {
                 v.title.trim().toLowerCase() !== 'mari berserah diri',
             )
             .map((v) => {
+              let nextVideo = v;
               if (
                 !nov152025VideosSynced &&
                 (v.id === 'vid-maulana-ya-maulana-20251102' ||
                   v.id === 'vid-assholatu-alannabi-20251102')
               ) {
-                return { ...v, date: '2025-11-15' };
+                nextVideo = { ...nextVideo, date: '2025-11-15' };
               }
-              return v;
+              if (!hutRi81TitlesSynced) {
+                if (v.id === 'vid-bendera-hut-ri-81-youtube-20260829') {
+                  nextVideo = {
+                    ...nextVideo,
+                    title: 'Bendera - Cokelat',
+                    notes:
+                      'Penampilan live Amanah Band membawakan lagu Bendera - Cokelat di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+                  };
+                } else if (v.id === 'vid-wonder-woman-hut-ri-81-youtube-20260829') {
+                  nextVideo = {
+                    ...nextVideo,
+                    title: 'Wonder Woman - Mulan Jameela',
+                    notes:
+                      'Penampilan live Amanah Band membawakan lagu Wonder Woman - Mulan Jameela di acara Pesta Perayaan HUT RI ke-81 di Lapangan Fasos RT 10 Grand Permata Residence.',
+                  };
+                }
+              }
+              return nextVideo;
             });
           const existingIds = new Set(filteredPrev.map((v) => v.id));
           const existingUrls = new Set(filteredPrev.map((v) => v.fileUrl).filter(Boolean));

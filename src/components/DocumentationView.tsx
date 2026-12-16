@@ -134,7 +134,7 @@ export function DocumentationView({
             type="button"
             onClick={onSignIn}
             disabled={isSigningIn}
-            title="Hanya email terdaftar (ponco.hadi@gmail.com) yang dapat upload, edit, atau hapus foto"
+            title="Hanya email personel terdaftar yang dapat upload, edit, atau hapus foto"
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             <Lock className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />

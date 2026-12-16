@@ -1652,8 +1652,8 @@ export default function App() {
             <div className="font-semibold">Masuk sebagai Pengunjung</div>
             <div className="text-amber-900 dark:text-amber-200 leading-relaxed">
               Email <span className="font-medium">{visitorNoticeEmail}</span> belum terdaftar.
-              Upload/edit/hapus foto & video, CP personel, dan Buku Kas Band khusus untuk{' '}
-              <span className="font-medium">ponco.hadi@gmail.com</span>.
+              Upload/edit/hapus foto & video, CP personel, dan Buku Kas Band khusus untuk email
+              personel terdaftar.
             </div>
           </div>
           <button

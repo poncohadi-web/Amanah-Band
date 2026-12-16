@@ -221,7 +221,7 @@ export function MembersFinanceView({
                       type="button"
                       onClick={onSignIn}
                       disabled={isSigningIn}
-                      title="Hanya email terdaftar (ponco.hadi@gmail.com) yang dapat melihat CP personel"
+                      title="Hanya email personel terdaftar yang dapat melihat CP personel"
                       className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors min-w-0 truncate disabled:opacity-60"
                     >
                       <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
@@ -290,7 +290,7 @@ export function MembersFinanceView({
               ) : (
                 <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
                   {currentUser
-                    ? 'Hanya dapat dilihat oleh email terdaftar (ponco.hadi@gmail.com)'
+                    ? 'Hanya dapat dilihat oleh email personel terdaftar'
                     : 'Hanya dapat dilihat oleh personel terdaftar yang sudah login'}
                 </div>
               )}
@@ -321,8 +321,7 @@ export function MembersFinanceView({
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                       Email <strong className="font-semibold">{currentUser.email}</strong> tidak
                       terdaftar sebagai personel. Saldo kas, riwayat transaksi, dan CP personel
-                      hanya dapat dilihat oleh akun terdaftar{' '}
-                      <strong className="font-semibold">ponco.hadi@gmail.com</strong>.
+                      hanya dapat dilihat oleh akun personel terdaftar.
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center justify-center gap-2">
@@ -351,7 +350,7 @@ export function MembersFinanceView({
                       Saldo Kas & Buku Kas Band Terkunci
                     </h3>
                     <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                      Masuk dengan akun terdaftar (ponco.hadi@gmail.com) untuk melihat saldo kas,
+                      Masuk dengan akun personel terdaftar untuk melihat saldo kas,
                       riwayat transaksi, CP personel, serta mencatat pemasukan atau pengeluaran
                       band.
                     </p>

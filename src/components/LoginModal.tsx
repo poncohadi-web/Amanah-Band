@@ -317,8 +317,7 @@ export function LoginModal({
                     Anda masuk sebagai pengunjung (
                     <strong className="font-semibold">{currentUser.email}</strong>) yang belum
                     terdaftar. Upload/edit/hapus foto & video, CP personel, dan Buku Kas Band hanya
-                    tersedia untuk email terdaftar{' '}
-                    <strong className="font-semibold">ponco.hadi@gmail.com</strong>.
+                    tersedia untuk email personel terdaftar.
                   </p>
                   <button
                     type="button"

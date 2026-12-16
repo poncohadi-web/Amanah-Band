@@ -29,6 +29,7 @@ interface VideoGalleryViewProps {
   sessionVideoUrls: Record<string, string>;
   modalTriggerCount: number;
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
 }
@@ -92,6 +93,7 @@ export function VideoGalleryView({
   sessionVideoUrls,
   modalTriggerCount,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
 }: VideoGalleryViewProps) {
@@ -105,7 +107,7 @@ export function VideoGalleryView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    if (currentUser) {
+    if (isAuthorized) {
       setEditingVideo(null);
       setIsFormOpen(true);
     }
@@ -160,7 +162,7 @@ export function VideoGalleryView({
           </p>
         </div>
 
-        {currentUser ? (
+        {isAuthorized ? (
           <button
             type="button"
             onClick={() => {
@@ -177,10 +179,17 @@ export function VideoGalleryView({
             type="button"
             onClick={onSignIn}
             disabled={isSigningIn}
+            title="Hanya email terdaftar (ponco.hadi@gmail.com) yang dapat upload, edit, atau hapus video"
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             <Lock className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-            <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Video'}</span>
+            <span>
+              {isSigningIn
+                ? 'Masuk...'
+                : currentUser
+                  ? 'Upload Khusus Email Terdaftar'
+                  : 'Login untuk Upload Video'}
+            </span>
           </button>
         )}
       </section>
@@ -244,7 +253,7 @@ export function VideoGalleryView({
               ? 'Belum ada video yang diupload. Tambahkan link video dari kanal YouTube atau upload file video langsung dari perangkat Anda.'
               : 'Belum ada video yang sesuai dengan filter pencarian.'}
           </p>
-          {currentUser ? (
+          {isAuthorized ? (
             <button
               type="button"
               onClick={() => {
@@ -264,7 +273,13 @@ export function VideoGalleryView({
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60"
             >
               <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Video'}</span>
+              <span>
+                {isSigningIn
+                  ? 'Masuk...'
+                  : currentUser
+                    ? 'Masuk dengan Email Terdaftar'
+                    : 'Login untuk Upload Video'}
+              </span>
             </button>
           )}
         </div>
@@ -275,7 +290,7 @@ export function VideoGalleryView({
               key={item.id}
               item={item}
               sessionVideoUrls={sessionVideoUrls}
-              canManage={Boolean(currentUser)}
+              canManage={isAuthorized}
               onPlay={() => setActiveVideoId(item.id)}
               onEdit={() => {
                 setEditingVideo(item);
@@ -300,7 +315,7 @@ export function VideoGalleryView({
       )}
 
       {/* Upload / Edit Video Modal */}
-      {isFormOpen && currentUser && (
+      {isFormOpen && isAuthorized && (
         <VideoFormModal
           initial={editingVideo}
           onClose={() => {

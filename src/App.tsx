@@ -32,6 +32,7 @@ import {
 } from './data/initialBandData';
 import {
   auth,
+  isAuthorizedPersonnel,
   isGmailAccount,
   refreshEmailVerification,
   registerWithEmailPassword,
@@ -974,6 +975,10 @@ export default function App() {
   const [firestoreFatalError, setFirestoreFatalError] = useState<Error | null>(null);
   const [loginNoticeName, setLoginNoticeName] = useState<string | null>(null);
   const [authNoticeError, setAuthNoticeError] = useState<string | null>(null);
+  const [visitorNoticeEmail, setVisitorNoticeEmail] = useState<string | null>(null);
+
+  const authorizedUser = isAuthorizedPersonnel(currentUser) ? currentUser : null;
+  const isAuthorized = Boolean(authorizedUser);
 
   const bandProfileRef = useRef(bandProfile);
   bandProfileRef.current = bandProfile;
@@ -1015,18 +1020,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    if (!authReady || !currentUser) return;
+    if (!authReady || !authorizedUser) return;
     let cancelled = false;
 
     void ensureBandWorkspaceAndMembership(
-      currentUser,
+      authorizedUser,
       bandProfileRef.current,
       schedulesRef.current,
       financeRef.current,
     )
       .then(() => {
         if (!cancelled) {
-          setWorkspaceReadyUid(currentUser.uid);
+          setWorkspaceReadyUid(authorizedUser.uid);
         }
       })
       .catch((err: unknown) => {
@@ -1038,10 +1043,10 @@ export default function App() {
     return () => {
       cancelled = true;
     };
-  }, [authReady, currentUser]);
+  }, [authReady, authorizedUser]);
 
   useEffect(() => {
-    if (!authReady || !currentUser || workspaceReadyUid !== currentUser.uid) return;
+    if (!authReady || !authorizedUser || workspaceReadyUid !== authorizedUser.uid) return;
 
     const unsubProfile = subscribeSharedBandProfile(
       (remoteProfile) => {
@@ -1069,7 +1074,7 @@ export default function App() {
       unsubSchedules();
       unsubFinance();
     };
-  }, [authReady, currentUser, workspaceReadyUid, setBandProfile, setSchedules, setFinance]);
+  }, [authReady, authorizedUser, workspaceReadyUid, setBandProfile, setSchedules, setFinance]);
 
   useEffect(() => {
     if (!loginNoticeName) return;
@@ -1083,6 +1088,12 @@ export default function App() {
     return () => window.clearTimeout(timer);
   }, [authNoticeError]);
 
+  useEffect(() => {
+    if (!visitorNoticeEmail) return;
+    const timer = window.setTimeout(() => setVisitorNoticeEmail(null), 6000);
+    return () => window.clearTimeout(timer);
+  }, [visitorNoticeEmail]);
+
   const handleOpenLoginModal = () => {
     setAuthNoticeError(null);
     setLoginModalOpen(true);
@@ -1091,6 +1102,7 @@ export default function App() {
   const handleLoginEmailPassword = async (email: string, password: string) => {
     setIsSigningIn(true);
     setAuthNoticeError(null);
+    setVisitorNoticeEmail(null);
     try {
       const credential = await signInWithEmailPassword(email, password);
       if (credential.user.emailVerified) {
@@ -1099,7 +1111,11 @@ export default function App() {
         setLoginModalOpen(false);
         const label =
           credential.user.displayName || credential.user.email || 'Personil Amanah Band';
-        setLoginNoticeName(label);
+        if (isAuthorizedPersonnel(credential.user)) {
+          setLoginNoticeName(label);
+        } else {
+          setVisitorNoticeEmail(credential.user.email || label);
+        }
       } else {
         setCurrentUser(null);
         setUnverifiedUser(credential.user);
@@ -1116,6 +1132,7 @@ export default function App() {
   ) => {
     setIsSigningIn(true);
     setAuthNoticeError(null);
+    setVisitorNoticeEmail(null);
     try {
       const credential = await registerWithEmailPassword(email, password, displayName);
       setCurrentUser(null);
@@ -1138,6 +1155,7 @@ export default function App() {
     if (isSigningIn) return;
     setIsSigningIn(true);
     setAuthNoticeError(null);
+    setVisitorNoticeEmail(null);
     try {
       const credential = await signInWithGoogle();
       setUnverifiedUser(null);
@@ -1145,7 +1163,11 @@ export default function App() {
       setLoginModalOpen(false);
       const label =
         credential.user.displayName || credential.user.email || 'Personil Amanah Band';
-      setLoginNoticeName(label);
+      if (isAuthorizedPersonnel(credential.user)) {
+        setLoginNoticeName(label);
+      } else {
+        setVisitorNoticeEmail(credential.user.email || label);
+      }
     } finally {
       setIsSigningIn(false);
     }
@@ -1164,7 +1186,11 @@ export default function App() {
       setCurrentUser(refreshed);
       setLoginModalOpen(false);
       const label = refreshed.displayName || refreshed.email || 'Personil Amanah Band';
-      setLoginNoticeName(label);
+      if (isAuthorizedPersonnel(refreshed)) {
+        setLoginNoticeName(label);
+      } else {
+        setVisitorNoticeEmail(refreshed.email || label);
+      }
       return true;
     }
     return false;
@@ -1174,6 +1200,7 @@ export default function App() {
     try {
       setLoginNoticeName(null);
       setAuthNoticeError(null);
+      setVisitorNoticeEmail(null);
       setUnverifiedUser(null);
       setCurrentUser(null);
       await signOutBand();
@@ -1183,18 +1210,18 @@ export default function App() {
   };
 
   const runSharedWrite = async (action: (user: User) => Promise<void>) => {
-    if (!currentUser) return;
+    if (!authorizedUser) return;
     try {
-      if (workspaceReadyUid !== currentUser.uid) {
+      if (workspaceReadyUid !== authorizedUser.uid) {
         await ensureBandWorkspaceAndMembership(
-          currentUser,
+          authorizedUser,
           bandProfileRef.current,
           schedulesRef.current,
           financeRef.current,
         );
-        setWorkspaceReadyUid(currentUser.uid);
+        setWorkspaceReadyUid(authorizedUser.uid);
       }
-      await action(currentUser);
+      await action(authorizedUser);
     } catch (err) {
       setFirestoreFatalError(err instanceof Error ? err : new Error(String(err)));
     }
@@ -1202,13 +1229,13 @@ export default function App() {
 
   const handleUpdateBandProfile = (nextProfile: BandProfile) => {
     setBandProfile(nextProfile);
-    if (currentUser) {
+    if (authorizedUser) {
       void runSharedWrite((user) => saveSharedBandProfile(user, nextProfile));
     }
   };
 
   const handleAddSchedule = (ev: Omit<ScheduleEvent, 'id'>) => {
-    if (currentUser) {
+    if (authorizedUser) {
       void runSharedWrite(async (user) => {
         await createSharedSchedule(user, ev);
       });
@@ -1219,27 +1246,27 @@ export default function App() {
 
   const handleUpdateSchedule = (updated: ScheduleEvent) => {
     setSchedules((prev) => prev.map((item) => (item.id === updated.id ? updated : item)));
-    if (currentUser) {
+    if (authorizedUser) {
       void runSharedWrite((user) => updateSharedSchedule(user, updated));
     }
   };
 
   const handleDeleteSchedule = (id: string) => {
     setSchedules((prev) => prev.filter((item) => item.id !== id));
-    if (currentUser) {
+    if (authorizedUser) {
       void runSharedWrite(() => deleteSharedSchedule(id));
     }
   };
 
   const handleAddFinance = (entry: Omit<FinanceEntry, 'id'>) => {
-    if (!currentUser) return;
+    if (!authorizedUser) return;
     void runSharedWrite(async (user) => {
       await createSharedFinanceEntry(user, entry);
     });
   };
 
   const handleDeleteFinance = (id: string) => {
-    if (!currentUser) return;
+    if (!authorizedUser) return;
     setFinance((prev) => prev.filter((f) => f.id !== id));
     void runSharedWrite(() => deleteSharedFinanceEntry(id));
   };
@@ -1273,17 +1300,19 @@ export default function App() {
     } else if (activeSection === 'gear') {
       setGearTrigger((c) => c + 1);
     } else if (activeSection === 'members') {
-      if (currentUser) {
+      if (authorizedUser) {
         setFinanceTrigger((c) => c + 1);
+      } else {
+        handleOpenLoginModal();
       }
     } else if (activeSection === 'documentation') {
-      if (currentUser) {
+      if (authorizedUser) {
         setDocumentationTrigger((c) => c + 1);
       } else {
         handleOpenLoginModal();
       }
     } else if (activeSection === 'videos') {
-      if (currentUser) {
+      if (authorizedUser) {
         setVideoTrigger((c) => c + 1);
       } else {
         handleOpenLoginModal();
@@ -1331,6 +1360,7 @@ export default function App() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           onPrimaryAction={handlePrimaryAction}
           currentUser={currentUser}
+          isAuthorized={isAuthorized}
           unverifiedUser={unverifiedUser}
           authReady={authReady}
           isSigningIn={isSigningIn}
@@ -1343,8 +1373,7 @@ export default function App() {
             <div className="mb-5 p-3.5 rounded-xl border border-amber-500/45 bg-amber-50/85 dark:bg-amber-950/45 backdrop-blur-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs sm:text-sm text-amber-950 dark:text-amber-100">
               <p className="leading-relaxed">
                 Akun <strong className="font-semibold">{unverifiedUser.email}</strong> belum
-                diverifikasi. Klik link verifikasi di Gmail Anda untuk mengaktifkan akses Kas &
-                sinkronisasi Band.
+                diverifikasi. Klik link verifikasi di Gmail Anda terlebih dahulu.
               </p>
               <div className="flex items-center gap-2 shrink-0">
                 <button
@@ -1370,7 +1399,10 @@ export default function App() {
               bandProfile={bandProfile}
               onUpdateBandProfile={handleUpdateBandProfile}
               agendaPosterUrl={agendaPosterUrl}
-              onUpdateAgendaPoster={setAgendaPosterUrl}
+              onUpdateAgendaPoster={(nextUrl) => {
+                if (!authorizedUser) return;
+                setAgendaPosterUrl(nextUrl);
+              }}
               schedules={schedules}
               songs={songs}
               setlists={setlists}
@@ -1381,6 +1413,7 @@ export default function App() {
               }}
               onOpenStageMode={(id) => setStageSetlistId(id)}
               currentUser={currentUser}
+              isAuthorized={isAuthorized}
               isSigningIn={isSigningIn}
               onSignIn={handleOpenLoginModal}
             />
@@ -1398,6 +1431,7 @@ export default function App() {
               autoOpenCreate={pendingNewSchedule}
               onAutoOpenHandled={() => setPendingNewSchedule(false)}
               currentUser={currentUser}
+              isAuthorized={isAuthorized}
               isSigningIn={isSigningIn}
               onSignIn={handleOpenLoginModal}
             />
@@ -1461,27 +1495,33 @@ export default function App() {
           {activeSection === 'members' && (
             <MembersFinanceView
               bandProfile={bandProfile}
-              members={members}
-              finance={finance}
+              members={isAuthorized ? members : members.map((m) => ({ ...m, phone: '' }))}
+              finance={isAuthorized ? finance : []}
               uploadedPhotos={uploadedPhotos}
-              onAddUploadedPhoto={(url) =>
-                setUploadedPhotos((prev) => (prev.includes(url) ? prev : [url, ...prev]))
-              }
-              onAddMember={(member) =>
-                setMembers((prev) => [...prev, { ...member, id: `m-${Date.now()}` }])
-              }
-              onUpdateMember={(updated) =>
-                setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)))
-              }
-              onDeleteMember={(id) =>
-                setMembers((prev) => prev.filter((m) => m.id !== id))
-              }
+              onAddUploadedPhoto={(url) => {
+                if (!authorizedUser) return;
+                setUploadedPhotos((prev) => (prev.includes(url) ? prev : [url, ...prev]));
+              }}
+              onAddMember={(member) => {
+                if (!authorizedUser) return;
+                setMembers((prev) => [...prev, { ...member, id: `m-${Date.now()}` }]);
+              }}
+              onUpdateMember={(updated) => {
+                if (!authorizedUser) return;
+                setMembers((prev) => prev.map((m) => (m.id === updated.id ? updated : m)));
+              }}
+              onDeleteMember={(id) => {
+                if (!authorizedUser) return;
+                setMembers((prev) => prev.filter((m) => m.id !== id));
+              }}
               onAddFinance={handleAddFinance}
               onDeleteFinance={handleDeleteFinance}
               modalTriggerCount={financeTrigger}
               currentUser={currentUser}
+              isAuthorized={isAuthorized}
               isSigningIn={isSigningIn}
               onSignIn={handleOpenLoginModal}
+              onSignOut={() => void handleSignOut()}
             />
           )}
 
@@ -1489,7 +1529,7 @@ export default function App() {
             <DocumentationView
               photos={documentationPhotos}
               onAddPhotos={(items) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setDocumentationPhotos((prev) => [
                   ...items.map((item, idx) => ({
                     ...item,
@@ -1499,17 +1539,18 @@ export default function App() {
                 ]);
               }}
               onUpdatePhoto={(updated) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setDocumentationPhotos((prev) =>
                   prev.map((item) => (item.id === updated.id ? updated : item)),
                 );
               }}
               onDeletePhoto={(id) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setDocumentationPhotos((prev) => prev.filter((item) => item.id !== id));
               }}
               modalTriggerCount={documentationTrigger}
               currentUser={currentUser}
+              isAuthorized={isAuthorized}
               isSigningIn={isSigningIn}
               onSignIn={handleOpenLoginModal}
             />
@@ -1520,14 +1561,14 @@ export default function App() {
               videos={videos}
               sessionVideoUrls={sessionVideoUrls}
               onAddVideo={(video, sessionObjectUrl) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setVideos((prev) => [video, ...prev]);
                 if (sessionObjectUrl) {
                   setSessionVideoUrls((prev) => ({ ...prev, [video.id]: sessionObjectUrl }));
                 }
               }}
               onUpdateVideo={(updated, sessionObjectUrl) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setVideos((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
                 if (sessionObjectUrl) {
                   setSessionVideoUrls((prev) => {
@@ -1545,7 +1586,7 @@ export default function App() {
                 }
               }}
               onDeleteVideo={(video) => {
-                if (!currentUser) return;
+                if (!authorizedUser) return;
                 setVideos((prev) => prev.filter((v) => v.id !== video.id));
                 setSessionVideoUrls((prev) => {
                   if (!prev[video.id]) return prev;
@@ -1560,6 +1601,7 @@ export default function App() {
               }}
               modalTriggerCount={videoTrigger}
               currentUser={currentUser}
+              isAuthorized={isAuthorized}
               isSigningIn={isSigningIn}
               onSignIn={handleOpenLoginModal}
             />
@@ -1600,6 +1642,31 @@ export default function App() {
         </div>
       )}
 
+      {visitorNoticeEmail && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-4 right-4 z-50 max-w-sm rounded-xl border border-amber-500/45 bg-amber-50/95 dark:bg-amber-950/90 backdrop-blur-xl px-4 py-3 shadow-lg flex items-start gap-3 text-amber-950 dark:text-amber-100"
+        >
+          <div className="min-w-0 flex-1 text-xs sm:text-sm space-y-0.5">
+            <div className="font-semibold">Masuk sebagai Pengunjung</div>
+            <div className="text-amber-900 dark:text-amber-200 leading-relaxed">
+              Email <span className="font-medium">{visitorNoticeEmail}</span> belum terdaftar.
+              Upload/edit/hapus foto & video, CP personel, dan Buku Kas Band khusus untuk{' '}
+              <span className="font-medium">ponco.hadi@gmail.com</span>.
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setVisitorNoticeEmail(null)}
+            aria-label="Tutup pemberitahuan akses pengunjung"
+            className="p-1 rounded-md text-amber-800 dark:text-amber-300 hover:bg-amber-200/50 dark:hover:bg-amber-800/50 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
       {authNoticeError && (
         <div
           role="alert"
@@ -1622,6 +1689,8 @@ export default function App() {
       <LoginModal
         isOpen={loginModalOpen}
         isSigningIn={isSigningIn}
+        currentUser={currentUser}
+        isAuthorized={isAuthorized}
         unverifiedUser={unverifiedUser}
         onClose={() => setLoginModalOpen(false)}
         onLoginEmailPassword={handleLoginEmailPassword}

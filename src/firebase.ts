@@ -93,6 +93,18 @@ export function isGmailAccount(email: string | null | undefined): boolean {
   return typeof email === 'string' && /^[^@\s]+@gmail\.com$/i.test(email.trim());
 }
 
+export const REGISTERED_PERSONNEL_EMAILS = ['ponco.hadi@gmail.com'] as const;
+
+export function isRegisteredPersonnelEmail(email: string | null | undefined): boolean {
+  if (typeof email !== 'string') return false;
+  const normalized = email.trim().toLowerCase();
+  return (REGISTERED_PERSONNEL_EMAILS as readonly string[]).includes(normalized);
+}
+
+export function isAuthorizedPersonnel(user: User | null | undefined): boolean {
+  return Boolean(user && user.emailVerified && isRegisteredPersonnelEmail(user.email));
+}
+
 export async function signInWithGoogle(): Promise<UserCredential> {
   const credential = await signInWithPopup(auth, googleProvider);
   if (!isGmailAccount(credential.user.email)) {

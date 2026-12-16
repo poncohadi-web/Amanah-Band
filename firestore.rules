@@ -27,8 +27,8 @@ service cloud.firestore {
 
     function isBandMember(bandId) {
       return isVerified() && (
-        exists(/databases/$(database)/documents/bands/$(bandId)/memberships/$(request.auth.uid)) ||
-        isAdmin()
+        isAdmin() ||
+        exists(/databases/$(database)/documents/bands/$(bandId)/memberships/$(request.auth.uid))
       );
     }
 
@@ -288,14 +288,12 @@ service cloud.firestore {
     }
 
     match /bands/{bandId} {
-      allow get: if isVerified() &&
-        isValidId(bandId) &&
-        (bandId == 'amanah' || isBandMember(bandId));
+      allow get: if isBandMember(bandId) && isValidId(bandId);
 
       allow list: if isBandMember('amanah') &&
         resource.data.bandId == 'amanah';
 
-      allow create: if isVerified() &&
+      allow create: if isAdmin() &&
         isValidId(bandId) &&
         bandId == 'amanah' &&
         isValidBandProfile(incoming()) &&
@@ -327,15 +325,14 @@ service cloud.firestore {
       allow delete: if isAdmin() && isValidId(bandId);
 
       match /memberships/{userId} {
-        allow get: if isVerified() &&
+        allow get: if isBandMember(bandId) &&
           isValidId(bandId) &&
-          isValidId(userId) &&
-          (userId == request.auth.uid || isBandMember(bandId));
+          isValidId(userId);
 
         allow list: if isBandMember(bandId) &&
           resource.data.bandId == bandId;
 
-        allow create: if isVerified() &&
+        allow create: if isAdmin() &&
           isValidId(bandId) &&
           isValidId(userId) &&
           bandId == 'amanah' &&
@@ -360,9 +357,9 @@ service cloud.firestore {
             'displayName'
           ]);
 
-        allow delete: if isValidId(bandId) &&
-          isValidId(userId) &&
-          (isAdmin() || (isVerified() && userId == request.auth.uid));
+        allow delete: if isAdmin() &&
+          isValidId(bandId) &&
+          isValidId(userId);
       }
 
       match /schedules/{scheduleId} {

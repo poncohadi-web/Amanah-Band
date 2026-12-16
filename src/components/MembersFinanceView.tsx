@@ -63,8 +63,10 @@ interface MembersFinanceViewProps {
   onDeleteFinance: (id: string) => void;
   modalTriggerCount: number;
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
+  onSignOut: () => void;
 }
 
 export function MembersFinanceView({
@@ -79,8 +81,10 @@ export function MembersFinanceView({
   onDeleteFinance,
   modalTriggerCount,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
+  onSignOut,
 }: MembersFinanceViewProps) {
   const [isFinanceModalOpen, setIsFinanceModalOpen] = useState(false);
   const [isMemberModalOpen, setIsMemberModalOpen] = useState(false);
@@ -89,7 +93,7 @@ export function MembersFinanceView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    if (currentUser) {
+    if (isAuthorized) {
       setIsFinanceModalOpen(true);
     }
   }
@@ -115,17 +119,19 @@ export function MembersFinanceView({
               Pembagian peran panggung, instrumen, dan kontak personel.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setEditingMember(null);
-              setIsMemberModalOpen(true);
-            }}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/45 dark:bg-white/8 text-slate-800 dark:text-slate-100 hover:bg-white/75 dark:hover:bg-white/15 backdrop-blur-sm transition-colors whitespace-nowrap w-fit"
-          >
-            <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Tambah Personel</span>
-          </button>
+          {isAuthorized && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingMember(null);
+                setIsMemberModalOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/45 dark:bg-white/8 text-slate-800 dark:text-slate-100 hover:bg-white/75 dark:hover:bg-white/15 backdrop-blur-sm transition-colors whitespace-nowrap w-fit"
+            >
+              <UserPlus className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Tambah Personel</span>
+            </button>
+          )}
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -141,17 +147,19 @@ export function MembersFinanceView({
                   className="w-full h-full object-cover object-top"
                   fallbackLabel={member.name}
                 />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingMember(member);
-                    setIsMemberModalOpen(true);
-                  }}
-                  className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 backdrop-blur-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
-                >
-                  <Camera className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{member.avatarUrl ? 'Ganti Foto' : 'Tambah Foto'}</span>
-                </button>
+                {isAuthorized && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingMember(member);
+                      setIsMemberModalOpen(true);
+                    }}
+                    className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium rounded-lg bg-slate-950/75 hover:bg-slate-950 text-white border border-white/20 backdrop-blur-md transition-opacity sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100"
+                  >
+                    <Camera className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{member.avatarUrl ? 'Ganti Foto' : 'Tambah Foto'}</span>
+                  </button>
+                )}
               </div>
               <div className="p-4 flex-1 flex flex-col justify-between space-y-3">
                 <div>
@@ -170,7 +178,7 @@ export function MembersFinanceView({
                 </div>
 
                 <div className="pt-3 border-t border-white/45 dark:border-white/10 flex items-center justify-between gap-2 text-xs">
-                  {currentUser ? (
+                  {isAuthorized ? (
                     <div className="inline-flex items-center gap-1.5 min-w-0">
                       {formatTelDigits(member.phone) ? (
                         <a
@@ -213,36 +221,40 @@ export function MembersFinanceView({
                       type="button"
                       onClick={onSignIn}
                       disabled={isSigningIn}
-                      title="Masuk untuk melihat nomor WhatsApp personel"
+                      title="Hanya email terdaftar (ponco.hadi@gmail.com) yang dapat melihat CP personel"
                       className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 transition-colors min-w-0 truncate disabled:opacity-60"
                     >
                       <Lock className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                      <span className="truncate">No. WA terkunci (Login)</span>
+                      <span className="truncate">
+                        {currentUser ? 'CP khusus email terdaftar' : 'CP Personil terkunci (Login)'}
+                      </span>
                     </button>
                   )}
-                  <div className="inline-flex items-center gap-1 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setEditingMember(member);
-                        setIsMemberModalOpen(true);
-                      }}
-                      className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-                      aria-label={`Edit ${member.name}`}
-                    >
-                      <Edit2 className="w-3.5 h-3.5" />
-                    </button>
-                    {members.length > 1 && (
+                  {isAuthorized && (
+                    <div className="inline-flex items-center gap-1 shrink-0">
                       <button
                         type="button"
-                        onClick={() => onDeleteMember(member.id)}
-                        className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
-                        aria-label={`Hapus ${member.name}`}
+                        onClick={() => {
+                          setEditingMember(member);
+                          setIsMemberModalOpen(true);
+                        }}
+                        className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                        aria-label={`Edit ${member.name}`}
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        <Edit2 className="w-3.5 h-3.5" />
                       </button>
-                    )}
-                  </div>
+                      {members.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => onDeleteMember(member.id)}
+                          className="p-1 rounded text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors"
+                          aria-label={`Hapus ${member.name}`}
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -256,11 +268,11 @@ export function MembersFinanceView({
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 flex items-center gap-2">
                 <span>Buku Kas Band</span>
-                {!currentUser && (
+                {!isAuthorized && (
                   <Lock className="w-4 h-4 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                 )}
               </h2>
-              {currentUser ? (
+              {isAuthorized ? (
                 <div className="text-xs font-mono tabular-nums text-slate-600 dark:text-slate-300 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span>
                     Saldo:{' '}
@@ -277,11 +289,13 @@ export function MembersFinanceView({
                 </div>
               ) : (
                 <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  Hanya dapat dilihat oleh personel yang sudah login
+                  {currentUser
+                    ? 'Hanya dapat dilihat oleh email terdaftar (ponco.hadi@gmail.com)'
+                    : 'Hanya dapat dilihat oleh personel terdaftar yang sudah login'}
                 </div>
               )}
             </div>
-            {currentUser && (
+            {isAuthorized && (
               <button
                 type="button"
                 onClick={() => setIsFinanceModalOpen(true)}
@@ -293,28 +307,66 @@ export function MembersFinanceView({
             )}
           </div>
 
-          {!currentUser ? (
+          {!isAuthorized ? (
             <div className="p-8 sm:p-10 text-center space-y-4">
               <div className="w-11 h-11 rounded-full mx-auto bg-blue-50/90 dark:bg-blue-950/50 border border-blue-500/30 flex items-center justify-center text-blue-600 dark:text-blue-400">
                 <Lock className="w-5 h-5" aria-hidden="true" />
               </div>
-              <div className="space-y-1 max-w-md mx-auto">
-                <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Saldo Kas & Buku Kas Band Terkunci
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Masuk dengan akun gmail.com untuk melihat saldo kas, riwayat transaksi, serta mencatat pemasukan atau pengeluaran band.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={onSignIn}
-                disabled={isSigningIn}
-                className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60"
-              >
-                <LogIn className="w-4 h-4" aria-hidden="true" />
-                <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan gmail.com'}</span>
-              </button>
+              {currentUser ? (
+                <>
+                  <div className="space-y-1 max-w-md mx-auto">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      Akses Buku Kas Band Terkunci
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Email <strong className="font-semibold">{currentUser.email}</strong> tidak
+                      terdaftar sebagai personel. Saldo kas, riwayat transaksi, dan CP personel
+                      hanya dapat dilihat oleh akun terdaftar{' '}
+                      <strong className="font-semibold">ponco.hadi@gmail.com</strong>.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <button
+                      type="button"
+                      onClick={onSignIn}
+                      disabled={isSigningIn}
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60"
+                    >
+                      <LogIn className="w-4 h-4" aria-hidden="true" />
+                      <span>Ganti Akun</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={onSignOut}
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 transition-colors"
+                    >
+                      <span>Keluar</span>
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-1 max-w-md mx-auto">
+                    <h3 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                      Saldo Kas & Buku Kas Band Terkunci
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Masuk dengan akun terdaftar (ponco.hadi@gmail.com) untuk melihat saldo kas,
+                      riwayat transaksi, CP personel, serta mencatat pemasukan atau pengeluaran
+                      band.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={onSignIn}
+                    disabled={isSigningIn}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs sm:text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors disabled:opacity-60"
+                  >
+                    <LogIn className="w-4 h-4" aria-hidden="true" />
+                    <span>{isSigningIn ? 'Masuk...' : 'Masuk dengan gmail.com'}</span>
+                  </button>
+                </>
+              )}
             </div>
           ) : finance.length === 0 ? (
             <div className="p-8 text-center text-sm text-slate-600 dark:text-slate-300">
@@ -377,7 +429,7 @@ export function MembersFinanceView({
       </section>
 
       {/* Add Finance Modal */}
-      {isFinanceModalOpen && currentUser && (
+      {isFinanceModalOpen && isAuthorized && (
         <FinanceFormModal
           onClose={() => setIsFinanceModalOpen(false)}
           onSave={(payload) => {
@@ -388,12 +440,12 @@ export function MembersFinanceView({
       )}
 
       {/* Add / Edit Member Modal */}
-      {isMemberModalOpen && (
+      {isMemberModalOpen && isAuthorized && (
         <MemberFormModal
           initial={editingMember}
           uploadedPhotos={uploadedPhotos}
           onAddUploadedPhoto={onAddUploadedPhoto}
-          currentUser={currentUser}
+          currentUser={isAuthorized ? currentUser : null}
           isSigningIn={isSigningIn}
           onSignIn={onSignIn}
           onClose={() => {

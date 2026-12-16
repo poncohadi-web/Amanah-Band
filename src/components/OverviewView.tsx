@@ -41,6 +41,7 @@ interface OverviewViewProps {
   onCreateSchedule: () => void;
   onOpenStageMode: (setlistId: string) => void;
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
 }
@@ -207,6 +208,7 @@ export function OverviewView({
   onCreateSchedule,
   onOpenStageMode,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
 }: OverviewViewProps) {
@@ -228,7 +230,7 @@ export function OverviewView({
   }, [posterPreviewOpen]);
 
   const handlePosterFile = async (fileList: FileList | null) => {
-    if (!fileList || fileList.length === 0) return;
+    if (!isAuthorized || !fileList || fileList.length === 0) return;
     const file = Array.from(fileList).find(
       (f) => f.type.startsWith('image/') || f.type.startsWith('video/'),
     );
@@ -546,26 +548,30 @@ export function OverviewView({
                         <Maximize2 className="w-3 h-3 shrink-0" aria-hidden="true" />
                         <span>Lihat</span>
                       </button>
-                      <button
-                        type="button"
-                        disabled={isProcessingPoster}
-                        onClick={() => posterInputRef.current?.click()}
-                        className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md border border-white/55 dark:border-white/15 bg-white/45 dark:bg-white/8 text-slate-800 dark:text-slate-100 hover:bg-white/75 dark:hover:bg-white/15 backdrop-blur-sm transition-colors disabled:opacity-50 whitespace-nowrap"
-                      >
-                        <Upload className="w-3 h-3 shrink-0" aria-hidden="true" />
-                        <span>{isProcessingPoster ? '...' : 'Ganti'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onUpdateAgendaPoster('');
-                          setPosterError('');
-                        }}
-                        className="p-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors shrink-0"
-                        aria-label="Hapus gambar poster atau iklan"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      {isAuthorized && (
+                        <>
+                          <button
+                            type="button"
+                            disabled={isProcessingPoster}
+                            onClick={() => posterInputRef.current?.click()}
+                            className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-md border border-white/55 dark:border-white/15 bg-white/45 dark:bg-white/8 text-slate-800 dark:text-slate-100 hover:bg-white/75 dark:hover:bg-white/15 backdrop-blur-sm transition-colors disabled:opacity-50 whitespace-nowrap"
+                          >
+                            <Upload className="w-3 h-3 shrink-0" aria-hidden="true" />
+                            <span>{isProcessingPoster ? '...' : 'Ganti'}</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              onUpdateAgendaPoster('');
+                              setPosterError('');
+                            }}
+                            className="p-1 rounded-md text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 hover:bg-white/60 dark:hover:bg-white/12 transition-colors shrink-0"
+                            aria-label="Hapus gambar poster atau iklan"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </>
+                      )}
                     </div>
                     <a
                       href={agendaPosterUrl}
@@ -576,7 +582,7 @@ export function OverviewView({
                       <span>Download</span>
                     </a>
                   </>
-                ) : (
+                ) : isAuthorized ? (
                   <div
                     onDragOver={(e) => {
                       e.preventDefault();
@@ -611,6 +617,12 @@ export function OverviewView({
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-1">
                       JPG, PNG, WebP, MP4
+                    </p>
+                  </div>
+                ) : (
+                  <div className="flex-1 min-h-[140px] rounded-lg border border-dashed border-white/55 dark:border-white/15 bg-white/25 dark:bg-white/5 p-3 flex flex-col items-center justify-center text-center backdrop-blur-sm">
+                    <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                      Poster / iklan belum tersedia.
                     </p>
                   </div>
                 )}
@@ -818,7 +830,7 @@ export function OverviewView({
               </button>
             </div>
             <form onSubmit={handleSaveProfile} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-              {currentUser ? (
+              {isAuthorized && currentUser ? (
                 <div className="px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
                   <span className="truncate">

@@ -9,6 +9,7 @@ interface TopBarProps {
   onOpenMobileMenu: () => void;
   onPrimaryAction: () => void;
   currentUser: User | null;
+  isAuthorized: boolean;
   unverifiedUser?: User | null;
   authReady: boolean;
   isSigningIn: boolean;
@@ -42,6 +43,7 @@ export function TopBar({
   onOpenMobileMenu,
   onPrimaryAction,
   currentUser,
+  isAuthorized,
   unverifiedUser,
   authReady,
   isSigningIn,
@@ -82,35 +84,63 @@ export function TopBar({
         {authReady &&
           (currentUser ? (
             <div
-              title={`Sudah masuk sebagai ${currentUser.displayName || currentUser.email || 'Personil'}`}
-              className="flex items-center gap-1.5 pl-1.5 pr-1 py-1 rounded-lg border border-emerald-500/40 bg-emerald-50/75 dark:bg-emerald-950/40 backdrop-blur-sm"
+              title={
+                isAuthorized
+                  ? `Sudah masuk sebagai ${currentUser.displayName || currentUser.email || 'Personil'}`
+                  : `Masuk sebagai pengunjung (${currentUser.email || 'tidak terdaftar'}) — akses terbatas`
+              }
+              className={`flex items-center gap-1.5 pl-1.5 pr-1 py-1 rounded-lg border backdrop-blur-sm ${
+                isAuthorized
+                  ? 'border-emerald-500/40 bg-emerald-50/75 dark:bg-emerald-950/40'
+                  : 'border-amber-500/45 bg-amber-50/80 dark:bg-amber-950/45'
+              }`}
             >
               {currentUser.photoURL ? (
                 <img
                   src={currentUser.photoURL}
                   alt={firstName}
-                  className="w-6 h-6 rounded-full object-cover shrink-0 ring-1 ring-emerald-500/40"
+                  className={`w-6 h-6 rounded-full object-cover shrink-0 ring-1 ${
+                    isAuthorized ? 'ring-emerald-500/40' : 'ring-amber-500/45'
+                  }`}
                   referrerPolicy="no-referrer"
                 />
               ) : (
-                <span className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">
+                <span
+                  className={`w-6 h-6 rounded-full text-white text-[11px] font-semibold flex items-center justify-center shrink-0 ${
+                    isAuthorized ? 'bg-emerald-600' : 'bg-amber-600'
+                  }`}
+                >
                   {firstName.slice(0, 1).toUpperCase()}
                 </span>
               )}
-              <CheckCircle2
-                className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
-                aria-hidden="true"
-              />
-              <span className="hidden md:inline text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap">
-                Sudah Masuk · {firstName}
+              {isAuthorized && (
+                <CheckCircle2
+                  className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0"
+                  aria-hidden="true"
+                />
+              )}
+              <span
+                className={`hidden md:inline text-xs font-medium whitespace-nowrap ${
+                  isAuthorized
+                    ? 'text-emerald-800 dark:text-emerald-200'
+                    : 'text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                {isAuthorized ? `Sudah Masuk · ${firstName}` : `Pengunjung · ${firstName}`}
               </span>
-              <span className="hidden sm:inline md:hidden text-xs font-medium text-emerald-800 dark:text-emerald-200 whitespace-nowrap">
-                Sudah Masuk
+              <span
+                className={`hidden sm:inline md:hidden text-xs font-medium whitespace-nowrap ${
+                  isAuthorized
+                    ? 'text-emerald-800 dark:text-emerald-200'
+                    : 'text-amber-900 dark:text-amber-200'
+                }`}
+              >
+                {isAuthorized ? 'Sudah Masuk' : 'Pengunjung'}
               </span>
               <button
                 type="button"
                 onClick={onSignOut}
-                title={`Keluar (${currentUser.displayName || currentUser.email || 'Personil'})`}
+                title={`Keluar (${currentUser.displayName || currentUser.email || 'Akun'})`}
                 aria-label="Keluar"
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-medium text-slate-700 dark:text-slate-100 bg-white/65 dark:bg-white/10 hover:bg-white dark:hover:bg-white/20 transition-colors whitespace-nowrap"
               >
@@ -153,7 +183,7 @@ export function TopBar({
         {((activeSection !== 'members' &&
           activeSection !== 'documentation' &&
           activeSection !== 'videos') ||
-          Boolean(currentUser)) && (
+          isAuthorized) && (
           <button
             type="button"
             onClick={onPrimaryAction}

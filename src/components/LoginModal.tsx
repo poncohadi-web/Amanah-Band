@@ -19,6 +19,8 @@ type AuthMode = 'login' | 'register' | 'reset';
 interface LoginModalProps {
   isOpen: boolean;
   isSigningIn: boolean;
+  currentUser: User | null;
+  isAuthorized: boolean;
   unverifiedUser: User | null;
   onClose: () => void;
   onLoginEmailPassword: (email: string, password: string) => Promise<void>;
@@ -72,6 +74,8 @@ function mapFirebaseAuthError(err: unknown): string {
 export function LoginModal({
   isOpen,
   isSigningIn,
+  currentUser,
+  isAuthorized,
   unverifiedUser,
   onClose,
   onLoginEmailPassword,
@@ -307,6 +311,26 @@ export function LoginModal({
             </div>
           ) : (
             <>
+              {currentUser && !isAuthorized && (
+                <div className="p-3 rounded-xl border border-amber-500/40 bg-amber-50/85 dark:bg-amber-950/40 text-xs text-amber-950 dark:text-amber-100 space-y-2">
+                  <p className="leading-relaxed">
+                    Anda masuk sebagai pengunjung (
+                    <strong className="font-semibold">{currentUser.email}</strong>) yang belum
+                    terdaftar. Upload/edit/hapus foto & video, CP personel, dan Buku Kas Band hanya
+                    tersedia untuk email terdaftar{' '}
+                    <strong className="font-semibold">ponco.hadi@gmail.com</strong>.
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void onSignOut()}
+                    disabled={busy}
+                    className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-medium border border-amber-600/35 bg-white/75 dark:bg-white/10 text-amber-900 dark:text-amber-100 hover:bg-white transition-colors disabled:opacity-60"
+                  >
+                    Keluar dari Akun Pengunjung
+                  </button>
+                </div>
+              )}
+
               {mode !== 'reset' && (
                 <div className="grid grid-cols-2 gap-1 p-1 rounded-lg bg-slate-200/60 dark:bg-slate-800/60 border border-white/50 dark:border-white/10">
                   <button

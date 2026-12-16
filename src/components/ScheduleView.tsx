@@ -31,6 +31,7 @@ interface ScheduleViewProps {
   autoOpenCreate?: boolean;
   onAutoOpenHandled?: () => void;
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
 }
@@ -53,6 +54,7 @@ export function ScheduleView({
   autoOpenCreate = false,
   onAutoOpenHandled,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
 }: ScheduleViewProps) {
@@ -143,7 +145,7 @@ export function ScheduleView({
         </div>
       </div>
 
-      {currentUser ? (
+      {isAuthorized && currentUser ? (
         <div className="px-3.5 py-2.5 rounded-xl border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 backdrop-blur-md flex items-center gap-2 text-xs sm:text-sm text-emerald-800 dark:text-emerald-200">
           <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           <span className="truncate">
@@ -406,6 +408,7 @@ export function ScheduleView({
           members={members}
           setlists={setlists}
           currentUser={currentUser}
+          isAuthorized={isAuthorized}
           isSigningIn={isSigningIn}
           onSignIn={onSignIn}
           onClose={() => {
@@ -432,6 +435,7 @@ interface ScheduleFormModalProps {
   members: BandMember[];
   setlists: Setlist[];
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
   onClose: () => void;
@@ -443,6 +447,7 @@ function ScheduleFormModal({
   members,
   setlists,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
   onClose,
@@ -492,7 +497,7 @@ function ScheduleFormModal({
         </div>
 
         <form onSubmit={handleSubmit} className="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
-          {currentUser ? (
+          {isAuthorized && currentUser ? (
             <div className="px-3 py-2.5 rounded-lg border border-emerald-500/35 bg-emerald-50/75 dark:bg-emerald-950/35 flex items-center gap-2 text-xs text-emerald-800 dark:text-emerald-200">
               <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
               <span className="truncate">

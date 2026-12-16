@@ -24,6 +24,7 @@ interface DocumentationViewProps {
   onDeletePhoto: (id: string) => void;
   modalTriggerCount: number;
   currentUser: User | null;
+  isAuthorized: boolean;
   isSigningIn: boolean;
   onSignIn: () => void;
 }
@@ -43,6 +44,7 @@ export function DocumentationView({
   onDeletePhoto,
   modalTriggerCount,
   currentUser,
+  isAuthorized,
   isSigningIn,
   onSignIn,
 }: DocumentationViewProps) {
@@ -55,7 +57,7 @@ export function DocumentationView({
 
   if (modalTriggerCount !== lastTrigger) {
     setLastTrigger(modalTriggerCount);
-    if (currentUser) {
+    if (isAuthorized) {
       setEditingPhoto(null);
       setIsFormOpen(true);
     }
@@ -115,7 +117,7 @@ export function DocumentationView({
           </p>
         </div>
 
-        {currentUser ? (
+        {isAuthorized ? (
           <button
             type="button"
             onClick={() => {
@@ -132,10 +134,17 @@ export function DocumentationView({
             type="button"
             onClick={onSignIn}
             disabled={isSigningIn}
+            title="Hanya email terdaftar (ponco.hadi@gmail.com) yang dapat upload, edit, atau hapus foto"
             className="inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm font-medium rounded-lg border border-white/60 dark:border-white/15 bg-white/55 dark:bg-white/10 text-slate-800 dark:text-slate-100 hover:bg-white/80 dark:hover:bg-white/20 backdrop-blur-sm transition-colors whitespace-nowrap shrink-0 disabled:opacity-60"
           >
             <Lock className="w-4 h-4 shrink-0 text-slate-600 dark:text-slate-300" aria-hidden="true" />
-            <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Foto'}</span>
+            <span>
+              {isSigningIn
+                ? 'Masuk...'
+                : currentUser
+                  ? 'Upload Khusus Email Terdaftar'
+                  : 'Login untuk Upload Foto'}
+            </span>
           </button>
         )}
       </section>
@@ -186,7 +195,7 @@ export function DocumentationView({
               ? 'Belum ada foto dokumentasi. Upload foto manggung, latihan, atau backstage untuk mulai mengarsipkan momen band.'
               : 'Belum ada foto dokumentasi yang sesuai dengan filter pencarian.'}
           </p>
-          {currentUser ? (
+          {isAuthorized ? (
             <button
               type="button"
               onClick={() => {
@@ -206,7 +215,13 @@ export function DocumentationView({
               className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-lg bg-blue-600 hover:bg-blue-700 text-white transition-colors whitespace-nowrap disabled:opacity-60"
             >
               <LogIn className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>{isSigningIn ? 'Masuk...' : 'Login untuk Upload Foto'}</span>
+              <span>
+                {isSigningIn
+                  ? 'Masuk...'
+                  : currentUser
+                    ? 'Masuk dengan Email Terdaftar'
+                    : 'Login untuk Upload Foto'}
+              </span>
             </button>
           )}
         </div>
@@ -265,7 +280,7 @@ export function DocumentationView({
                   >
                     Lihat Penuh
                   </button>
-                  {currentUser && (
+                  {isAuthorized && (
                     <div className="inline-flex items-center gap-1 shrink-0">
                       <button
                         type="button"
@@ -376,7 +391,7 @@ export function DocumentationView({
       )}
 
       {/* Upload / Edit Photo Modal */}
-      {isFormOpen && currentUser && (
+      {isFormOpen && isAuthorized && (
         <DocumentationFormModal
           initial={editingPhoto}
           onClose={() => {

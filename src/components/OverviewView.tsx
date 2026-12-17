@@ -671,7 +671,7 @@ export function OverviewView({
             Setiap karya besar sering kali lahir dari niat baik yang sederhana. Begitu pula dengan Amanah Band. Band ini tidak dibentuk di balik meja produser atau audisi besar, melainkan tumbuh dari kehangatan persaudaraan antarwarga di Perum Grand Permata Residence, Desa Sriamur, Kecamatan Tambun Utara, Kabupaten Bekasi, Jawa Barat.
           </p>
           <p>
-            Semuanya bermula dari sebuah proyek musik dadakan. Saat itu, lingkungan perumahan kami tengah bersiap menyambut momen istimewa: peringatan Maulid Nabi Muhammad SAW sekaligus perayaan Milad TPA Darurrahman yang ke-8 pada pertengahan tahun 2025. Untuk memeriahkan acara dan menghadirkan suasana yang penuh makna, tercetuslah ide untuk membentuk sebuah grup musik pengisi acara. Dengan filosofi Kepercayaan, Tanggung jawab dan komitmen, kami sepakat memberi nama "Amanah Band". Amanah sendiri bisa berarti (Alunan Melodi Autentik, Nuansa Akhlak & Hati).
+            Semuanya bermula dari sebuah proyek musik dadakan. Saat itu, lingkungan perumahan kami tengah bersiap menyambut momen istimewa: peringatan Maulid Nabi Muhammad SAW sekaligus perayaan Milad TPA Darurrahman yang ke-8 pada pertengahan tahun 2025. Untuk memeriahkan acara dan menghadirkan suasana yang penuh makna, tercetuslah ide untuk membentuk sebuah grup musik pengisi acara.
           </p>
           <p>
             Sebagai warga yang tinggal di lingkungan perumahan yang sama, kami memang sudah saling mengenal. Namun, proyek acara tersebut mempertemukan kami pada satu titik temu yang sama, yaitu kecintaan dan hobi di bidang musik. Dari sekadar obrolan santai antarwarga, kami mulai mengumpulkan alat musik, menyusun aransemen, dan berlatih bersama di sela-sela kesibukan masing-masing.

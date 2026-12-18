@@ -10,6 +10,7 @@ import { DocumentationView } from './components/DocumentationView';
 import { GearView } from './components/GearView';
 import { LoginModal } from './components/LoginModal';
 import { MembersFinanceView } from './components/MembersFinanceView';
+import { OpeningSplash } from './components/OpeningSplash';
 import { OverviewView } from './components/OverviewView';
 import { ScheduleView } from './components/ScheduleView';
 import { SetlistView } from './components/SetlistView';
@@ -91,6 +92,7 @@ function usePersistentState<T>(key: string, fallback: T): [T, React.Dispatch<Rea
 }
 
 export default function App() {
+  const [showOpening, setShowOpening] = useState(true);
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isDark, setIsDark] = usePersistentState<boolean>('ruangband_theme_dark', false);
@@ -1331,6 +1333,13 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100">
+      {showOpening && (
+        <OpeningSplash
+          bandName={bandProfile.name}
+          slogan={bandProfile.slogan}
+          onComplete={() => setShowOpening(false)}
+        />
+      )}
       <div
         className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden"
         aria-hidden="true"

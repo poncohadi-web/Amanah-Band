@@ -1,5 +1,4 @@
-import { ChevronRight, Volume2, VolumeX } from 'lucide-react';
-import { type MouseEvent as ReactMouseEvent, useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AMANAH_LOGO_END_TIP,
   AMANAH_LOGO_SRC,
@@ -10,7 +9,7 @@ import {
   AMANAH_OUTLINE_MAIN_CCW,
   AMANAH_OUTLINE_MAIN_CW,
 } from '../data/amanahLogoOutline';
-import { OpeningAudioState, OpeningSoundPlayer } from '../utils/openingSound';
+import { OpeningSoundPlayer } from '../utils/openingSound';
 
 interface OpeningSplashProps {
   bandName: string;
@@ -33,7 +32,6 @@ const REDUCED_EXIT_MS = 180;
 export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashProps) {
   const [isExiting, setIsExiting] = useState(false);
   const [imgFailed, setImgFailed] = useState(false);
-  const [audioState, setAudioState] = useState<OpeningAudioState>('idle');
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
   const exitingRef = useRef(false);
@@ -47,15 +45,12 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const scheduleExitIn = useCallback(
-    (delayMs: number, exitFn: () => void) => {
-      if (exitTimerRef.current !== null) {
-        window.clearTimeout(exitTimerRef.current);
-      }
-      exitTimerRef.current = window.setTimeout(exitFn, delayMs);
-    },
-    [],
-  );
+  const scheduleExitIn = useCallback((delayMs: number, exitFn: () => void) => {
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = window.setTimeout(exitFn, delayMs);
+  }, []);
 
   const triggerExit = useCallback(() => {
     if (exitingRef.current) return;
@@ -75,59 +70,51 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
     );
   }, [reducedMotion]);
 
-  const handleUnlockIfBlocked = useCallback(() => {
-    if (exitingRef.current || !soundRef.current) return;
-    const triggeredLate = soundRef.current.unlockFromGesture();
-    if (triggeredLate && !reducedMotion) {
-      const elapsed = performance.now() - mountedAtRef.current;
-      const remaining = HOLD_DURATION_MS - elapsed;
-      if (remaining < 1650) {
-        scheduleExitIn(1650, triggerExit);
-      }
-    }
-  }, [reducedMotion, scheduleExitIn, triggerExit]);
-
-  const handleToggleAudio = useCallback(
-    (event: ReactMouseEvent<HTMLButtonElement>) => {
-      event.stopPropagation();
-      if (exitingRef.current || !soundRef.current) return;
-      if (audioState === 'blocked' || audioState === 'idle') {
-        handleUnlockIfBlocked();
-      } else if (audioState === 'playing') {
-        soundRef.current.setMuted(true);
-      } else if (audioState === 'muted') {
-        soundRef.current.setMuted(false);
-      }
-    },
-    [audioState, handleUnlockIfBlocked],
-  );
-
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const player = new OpeningSoundPlayer({
-      startPerfMs: mountedAtRef.current,
-      reducedMotion,
-      onStateChange: setAudioState,
-    });
-    soundRef.current = player;
-    player.tryAutoplay();
+    let audioUnlocked = false;
+    const removeUnlockListeners = () => {
+      window.removeEventListener('pointerdown', handleFirstGesture);
+      window.removeEventListener('touchstart', handleFirstGesture);
+      window.removeEventListener('keydown', handleFirstGesture);
+    };
 
-    scheduleExitIn(reducedMotion ? REDUCED_HOLD_MS : HOLD_DURATION_MS, triggerExit);
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        triggerExit();
+    const handleFirstGesture = () => {
+      if (audioUnlocked || exitingRef.current || !soundRef.current) return;
+      const triggeredLate = soundRef.current.unlockFromGesture();
+      if (triggeredLate && !reducedMotion) {
+        const elapsed = performance.now() - mountedAtRef.current;
+        const remaining = HOLD_DURATION_MS - elapsed;
+        if (remaining < 1650) {
+          scheduleExitIn(1650, triggerExit);
+        }
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
+    const player = new OpeningSoundPlayer({
+      startPerfMs: mountedAtRef.current,
+      reducedMotion,
+      onStateChange: (state) => {
+        if (state === 'playing' || state === 'unsupported') {
+          audioUnlocked = true;
+          removeUnlockListeners();
+        }
+      },
+    });
+    soundRef.current = player;
+
+    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+    window.addEventListener('touchstart', handleFirstGesture, { passive: true });
+    window.addEventListener('keydown', handleFirstGesture);
+
+    player.tryAutoplay();
+    scheduleExitIn(reducedMotion ? REDUCED_HOLD_MS : HOLD_DURATION_MS, triggerExit);
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
+      removeUnlockListeners();
       if (exitTimerRef.current !== null) window.clearTimeout(exitTimerRef.current);
       if (doneTimerRef.current !== null) window.clearTimeout(doneTimerRef.current);
       player.dispose();
@@ -139,12 +126,8 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
 
   return (
     <div
-      role="dialog"
-      aria-modal="true"
+      role="region"
       aria-label={`Animasi pembuka ${bandName}`}
-      onPointerDown={
-        audioState === 'blocked' || audioState === 'idle' ? handleUnlockIfBlocked : undefined
-      }
       className={`opening-splash-root fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#05070D] px-6 select-none ${
         isExiting ? 'opening-splash-exiting pointer-events-none' : ''
       }`}
@@ -420,48 +403,6 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
         </div>
       </div>
 
-      {/* Discreet audio toggle (handles browser autoplay block gracefully) */}
-      {audioState !== 'unsupported' && audioState !== 'idle' && (
-        <button
-          type="button"
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={handleToggleAudio}
-          aria-pressed={audioState === 'playing'}
-          aria-label={
-            audioState === 'playing'
-              ? 'Matikan efek suara pembuka'
-              : 'Aktifkan efek suara pembuka'
-          }
-          className={`opening-skip-btn absolute bottom-5 left-5 sm:bottom-8 sm:left-8 z-20 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 ${
-            audioState === 'blocked'
-              ? 'border border-white/25 bg-white/10 text-white hover:bg-white/18'
-              : 'text-white/70 hover:text-white hover:bg-white/8'
-          }`}
-        >
-          {audioState === 'playing' ? (
-            <>
-              <Volume2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Bisukan</span>
-            </>
-          ) : (
-            <>
-              <VolumeX className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Aktifkan suara</span>
-            </>
-          )}
-        </button>
-      )}
-
-      {/* Discreet skip control */}
-      <button
-        type="button"
-        onPointerDown={(event) => event.stopPropagation()}
-        onClick={triggerExit}
-        className="opening-skip-btn absolute bottom-5 right-5 sm:bottom-8 sm:right-8 z-20 inline-flex min-h-[44px] items-center gap-1 rounded-lg px-4 py-2 text-xs sm:text-sm font-medium text-white/70 hover:text-white hover:bg-white/8 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
-      >
-        <span>Lewati</span>
-        <ChevronRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-      </button>
     </div>
   );
 }

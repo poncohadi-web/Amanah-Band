@@ -95,7 +95,16 @@ export default function App() {
   const [showOpening, setShowOpening] = useState(true);
   const [activeSection, setActiveSection] = useState<NavSection>('overview');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [isDark, setIsDark] = usePersistentState<boolean>('ruangband_theme_dark', false);
+  const [isDark, setIsDark] = useState<boolean>(() => {
+    try {
+      const saved = window.localStorage.getItem('ruangband_theme_dark_v2');
+      if (saved === 'false') return false;
+      if (saved === 'true') return true;
+    } catch {
+      // ignore storage errors
+    }
+    return true;
+  });
 
   const [bandProfile, setBandProfile] = usePersistentState<BandProfile>(
     'ruangband_profile',
@@ -1286,10 +1295,24 @@ export default function App() {
     const root = document.documentElement;
     if (isDark) {
       root.classList.add('dark');
+      root.style.colorScheme = 'dark';
     } else {
       root.classList.remove('dark');
+      root.style.colorScheme = 'light';
     }
   }, [isDark]);
+
+  const handleToggleTheme = () => {
+    setIsDark((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem('ruangband_theme_dark_v2', JSON.stringify(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   const handlePrimaryAction = () => {
     if (activeSection === 'overview') {
@@ -1357,7 +1380,7 @@ export default function App() {
         onSelectSection={setActiveSection}
         bandProfile={bandProfile}
         isDark={isDark}
-        onToggleTheme={() => setIsDark((d) => !d)}
+        onToggleTheme={handleToggleTheme}
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
       />

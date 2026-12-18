@@ -1,8 +1,15 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        if (window.localStorage.getItem('ruangband_theme_dark_v2') === 'false') {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {}
+    </script>
     <title>Amanah Band official</title>
     <link rel="icon" href="/favicon.ico" />
     <link rel="preload" as="image" href="/assets/aistudio/Amanah_Transparan_e209eb57.png" />

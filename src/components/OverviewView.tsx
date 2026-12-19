@@ -272,6 +272,7 @@ export function OverviewView({
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isAuthorized) return;
     onUpdateBandProfile(draftProfile);
     setEditingProfile(false);
   };
@@ -451,17 +452,19 @@ export function OverviewView({
               <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
                 Agenda Terdekat
               </h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setDraftProfile(bandProfile);
-                  setEditingProfile(true);
-                }}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-white/55 dark:border-white/12 bg-white/35 dark:bg-white/6 text-slate-700 dark:text-slate-200 hover:bg-white/65 dark:hover:bg-white/14 hover:text-slate-900 dark:hover:text-white backdrop-blur-sm transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-              >
-                <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Edit Profil Band</span>
-              </button>
+              {isAuthorized && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setDraftProfile(bandProfile);
+                    setEditingProfile(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium rounded-lg border border-white/55 dark:border-white/12 bg-white/35 dark:bg-white/6 text-slate-700 dark:text-slate-200 hover:bg-white/65 dark:hover:bg-white/14 hover:text-slate-900 dark:hover:text-white backdrop-blur-sm transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                >
+                  <Edit3 className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Edit Profil Band</span>
+                </button>
+              )}
             </div>
 
             <div className="mt-5 flex flex-col sm:flex-row sm:items-stretch gap-4">
@@ -811,7 +814,7 @@ export function OverviewView({
       </section>
 
       {/* Edit Band Profile Modal */}
-      {editingProfile && (
+      {isAuthorized && editingProfile && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/55 backdrop-blur-sm">
           <div className="w-full max-w-lg bg-white/75 dark:bg-slate-900/75 backdrop-blur-2xl backdrop-saturate-150 border border-white/65 dark:border-white/15 shadow-[0_20px_50px_rgba(15,23,42,0.22),inset_0_1px_0_rgba(255,255,255,0.55)] dark:shadow-[0_20px_50px_rgba(2,6,23,0.65),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-xl overflow-hidden">
             <div className="px-6 py-4 border-b border-white/45 dark:border-white/10 flex items-center justify-between">

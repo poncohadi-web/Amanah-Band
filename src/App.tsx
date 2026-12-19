@@ -1267,10 +1267,9 @@ export default function App() {
   };
 
   const handleUpdateBandProfile = (nextProfile: BandProfile) => {
+    if (!authorizedUser) return;
     setBandProfile(nextProfile);
-    if (authorizedUser) {
-      void runSharedWrite((user) => saveSharedBandProfile(user, nextProfile));
-    }
+    void runSharedWrite((user) => saveSharedBandProfile(user, nextProfile));
   };
 
   const handleAddSchedule = (ev: Omit<ScheduleEvent, 'id'>) => {

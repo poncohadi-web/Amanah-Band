@@ -1,5 +1,13 @@
 export type OpeningAudioState = 'idle' | 'playing' | 'muted' | 'blocked' | 'unsupported';
 
+export const OPENING_SOUND_SRC = '/assets/opening-sound.mp3';
+
+interface NavigatorWithAudioSession extends Navigator {
+  audioSession?: {
+    type: string;
+  };
+}
+
 interface ToneOptions {
   freq: number;
   start: number;
@@ -15,7 +23,20 @@ interface ToneOptions {
 }
 
 const TARGET_MASTER_GAIN = 0.68;
+const TARGET_HTML_VOLUME = 0.92;
 const IMPACT_CUE_SEC = 1.2;
+
+function configureAudioSession(): void {
+  if (typeof navigator === 'undefined') return;
+  try {
+    const nav = navigator as NavigatorWithAudioSession;
+    if (nav.audioSession && nav.audioSession.type !== 'playback') {
+      nav.audioSession.type = 'playback';
+    }
+  } catch {
+    // Ignore on browsers without AudioSession API
+  }
+}
 
 function getAudioContextConstructor(): typeof AudioContext | null {
   if (typeof window === 'undefined') return null;
@@ -63,14 +84,19 @@ function createNoiseBuffer(ctx: AudioContext, duration = 2.6): AudioBuffer {
 }
 
 export class OpeningSoundPlayer {
+  private audioEl: HTMLAudioElement | null = null;
+  private ownsAudioEl = false;
+  private fadeFrameId: number | null = null;
   private ctx: AudioContext | null = null;
   private masterGain: GainNode | null = null;
   private dryBus: GainNode | null = null;
   private wetBus: GainNode | null = null;
   private noiseBuffer: AudioBuffer | null = null;
+  private activeEngine: 'none' | 'html' | 'webaudio' = 'none';
   private scheduled = false;
   private muted = false;
   private disposed = false;
+  private isHtmlAttemptInFlight = false;
   private probeTimer: number | null = null;
   private readonly startPerfMs: number;
   private readonly reducedMotion: boolean;
@@ -79,11 +105,34 @@ export class OpeningSoundPlayer {
   constructor(options: {
     startPerfMs: number;
     reducedMotion: boolean;
+    audioElement?: HTMLAudioElement | null;
     onStateChange: (state: OpeningAudioState) => void;
   }) {
     this.startPerfMs = options.startPerfMs;
     this.reducedMotion = options.reducedMotion;
     this.onStateChange = options.onStateChange;
+
+    if (options.audioElement) {
+      this.audioEl = options.audioElement;
+      this.ownsAudioEl = false;
+      this.prepareAudioElement(this.audioEl);
+    } else if (typeof Audio !== 'undefined') {
+      const el = new Audio(OPENING_SOUND_SRC);
+      this.prepareAudioElement(el);
+      this.audioEl = el;
+      this.ownsAudioEl = true;
+    }
+  }
+
+  private prepareAudioElement(el: HTMLAudioElement): void {
+    el.preload = 'auto';
+    el.loop = false;
+    el.muted = false;
+    el.volume = TARGET_HTML_VOLUME;
+    el.setAttribute('playsinline', '');
+    el.setAttribute('webkit-playsinline', '');
+    // Some WebViews inspect this property directly
+    (el as HTMLAudioElement & { playsInline?: boolean }).playsInline = true;
   }
 
   private getElapsedSec(): number {
@@ -96,7 +145,6 @@ export class OpeningSoundPlayer {
 
     const AudioCtx = getAudioContextConstructor();
     if (!AudioCtx) {
-      this.onStateChange('unsupported');
       return null;
     }
 
@@ -134,7 +182,6 @@ export class OpeningSoundPlayer {
       this.noiseBuffer = createNoiseBuffer(ctx);
       return ctx;
     } catch {
-      this.onStateChange('unsupported');
       return null;
     }
   }
@@ -146,71 +193,208 @@ export class OpeningSoundPlayer {
     }
   }
 
-  public tryAutoplay(): void {
-    const ctx = this.ensureGraph();
-    if (!ctx) return;
+  private stopHtmlAudio(): void {
+    if (this.fadeFrameId !== null) {
+      cancelAnimationFrame(this.fadeFrameId);
+      this.fadeFrameId = null;
+    }
+    if (this.audioEl) {
+      try {
+        this.audioEl.pause();
+      } catch {
+        // ignore
+      }
+    }
+  }
 
-    if (ctx.state === 'running') {
-      this.beginPlayback(ctx);
-      return;
+  private stopWebAudio(): void {
+    if (this.ctx && this.ctx.state !== 'closed') {
+      const ctx = this.ctx;
+      this.ctx = null;
+      this.masterGain = null;
+      this.dryBus = null;
+      this.wetBus = null;
+      this.noiseBuffer = null;
+      void ctx.close().catch(() => {});
+    }
+  }
+
+  private syncHtmlStartPosition(el: HTMLAudioElement): void {
+    const elapsed = this.getElapsedSec();
+    const target = this.reducedMotion
+      ? IMPACT_CUE_SEC - 0.04
+      : elapsed >= IMPACT_CUE_SEC - 0.1
+        ? IMPACT_CUE_SEC - 0.04
+        : elapsed;
+
+    if (target > 0.08 && el.readyState >= 1) {
+      try {
+        el.currentTime = Math.min(target, Math.max(0, (el.duration || 3.6) - 0.4));
+      } catch {
+        // ignore seek error before metadata ready
+      }
+    } else if (target <= 0.08 && el.currentTime > 0.05) {
+      try {
+        el.currentTime = 0;
+      } catch {
+        // ignore
+      }
+    }
+  }
+
+  private tryPlayHtmlAudio(fromGesture: boolean): Promise<boolean> {
+    if (this.disposed || this.activeEngine === 'webaudio' || !this.audioEl) {
+      return Promise.resolve(false);
+    }
+    if (this.activeEngine === 'html') {
+      return Promise.resolve(true);
+    }
+    if (this.isHtmlAttemptInFlight && !fromGesture) {
+      return Promise.resolve(false);
     }
 
-    // Some browsers leave ctx.resume() pending without a user gesture; probe quickly
-    this.probeTimer = window.setTimeout(() => {
-      this.probeTimer = null;
-      if (!this.disposed && this.ctx && this.ctx.state !== 'running' && !this.scheduled) {
-        this.onStateChange('blocked');
-      }
-    }, 120);
+    const el = this.audioEl;
+    el.muted = this.muted;
+    el.volume = this.muted ? 0 : TARGET_HTML_VOLUME;
+    this.syncHtmlStartPosition(el);
 
-    ctx
-      .resume()
+    // If element is already actively playing (e.g. via HTML autoPlay attribute)
+    if (!el.paused && !el.ended && el.currentTime > 0) {
+      this.activeEngine = 'html';
+      this.scheduled = true;
+      this.clearProbeTimer();
+      this.stopWebAudio();
+      this.onStateChange(this.muted ? 'muted' : 'playing');
+      return Promise.resolve(true);
+    }
+
+    this.isHtmlAttemptInFlight = true;
+    let playResult: Promise<void> | undefined;
+    try {
+      playResult = el.play();
+    } catch {
+      this.isHtmlAttemptInFlight = false;
+      return Promise.resolve(false);
+    }
+
+    if (!playResult || typeof playResult.then !== 'function') {
+      this.isHtmlAttemptInFlight = false;
+      if (!el.paused) {
+        this.activeEngine = 'html';
+        this.scheduled = true;
+        this.stopWebAudio();
+        this.onStateChange(this.muted ? 'muted' : 'playing');
+        return Promise.resolve(true);
+      }
+      return Promise.resolve(false);
+    }
+
+    return playResult
       .then(() => {
-        this.clearProbeTimer();
-        if (!this.disposed && this.ctx && this.ctx.state === 'running') {
-          this.beginPlayback(this.ctx);
-        } else if (!this.disposed && !this.scheduled) {
-          this.onStateChange('blocked');
+        this.isHtmlAttemptInFlight = false;
+        if (this.disposed || this.activeEngine === 'webaudio') {
+          this.stopHtmlAudio();
+          return false;
         }
+        this.activeEngine = 'html';
+        this.scheduled = true;
+        this.clearProbeTimer();
+        this.stopWebAudio();
+        this.onStateChange(this.muted ? 'muted' : 'playing');
+        return true;
       })
       .catch(() => {
-        this.clearProbeTimer();
-        if (!this.disposed && !this.scheduled) {
-          this.onStateChange('blocked');
-        }
+        this.isHtmlAttemptInFlight = false;
+        return false;
       });
   }
 
+  public tryAutoplay(): void {
+    configureAudioSession();
+    if (this.disposed || this.activeEngine !== 'none') return;
+
+    // 1. Primary: real <audio> MP3 element (best autoplay policy support across all browsers)
+    void this.tryPlayHtmlAudio(false).then((started) => {
+      if (started || this.disposed || this.activeEngine !== 'none') return;
+
+      // 2. Fallback: Web Audio API procedural synthesis
+      const ctx = this.ensureGraph();
+      if (!ctx) {
+        if (!this.audioEl) {
+          this.onStateChange('unsupported');
+        } else {
+          this.onStateChange('blocked');
+        }
+        return;
+      }
+
+      if (ctx.state === 'running') {
+        this.beginWebAudioPlayback(ctx);
+        return;
+      }
+
+      this.probeTimer = window.setTimeout(() => {
+        this.probeTimer = null;
+        if (!this.disposed && this.activeEngine === 'none') {
+          this.onStateChange('blocked');
+        }
+      }, 150);
+
+      ctx
+        .resume()
+        .then(() => {
+          this.clearProbeTimer();
+          if (!this.disposed && this.activeEngine === 'none' && this.ctx?.state === 'running') {
+            this.beginWebAudioPlayback(this.ctx);
+          } else if (!this.disposed && this.activeEngine === 'none') {
+            this.onStateChange('blocked');
+          }
+        })
+        .catch(() => {
+          this.clearProbeTimer();
+          if (!this.disposed && this.activeEngine === 'none') {
+            this.onStateChange('blocked');
+          }
+        });
+    });
+  }
+
   /**
-   * Unlocks audio inside a user gesture handler.
+   * Unlocks audio synchronously inside a user gesture handler (click, touchend, pointerdown, keydown).
    * Returns true if the impact chord was triggered late (caller may extend splash hold slightly).
    */
   public unlockFromGesture(): boolean {
-    const ctx = this.ensureGraph();
-    if (!ctx || this.disposed) return false;
+    configureAudioSession();
+    if (this.disposed || this.activeEngine !== 'none') return false;
 
     this.clearProbeTimer();
     this.muted = false;
-    this.applyMasterGain(TARGET_MASTER_GAIN, 0.05);
 
     const late = !this.scheduled && this.getElapsedSec() >= IMPACT_CUE_SEC - 0.1;
 
-    if (ctx.state === 'running') {
-      this.beginPlayback(ctx);
-      return late;
-    }
+    // Call htmlAudio.play() synchronously in the gesture stack (mandatory on iOS Safari)
+    const htmlPromise = this.tryPlayHtmlAudio(true);
 
-    // Call resume synchronously within the gesture call stack
-    ctx
-      .resume()
-      .then(() => {
-        if (!this.disposed && this.ctx && this.ctx.state === 'running') {
-          this.beginPlayback(this.ctx);
-        }
-      })
-      .catch(() => {
-        // Keep blocked state if browser still refuses
-      });
+    // Wait on HTML audio first; only spin up Web Audio fallback if HTML audio fails
+    void htmlPromise.then((started) => {
+      if (started || this.disposed || this.activeEngine !== 'none') return;
+      const ctx = this.ensureGraph();
+      if (!ctx) return;
+      if (ctx.state === 'running') {
+        this.beginWebAudioPlayback(ctx);
+        return;
+      }
+      ctx
+        .resume()
+        .then(() => {
+          if (!this.disposed && this.activeEngine === 'none' && this.ctx?.state === 'running') {
+            this.beginWebAudioPlayback(this.ctx);
+          }
+        })
+        .catch(() => {
+          // Keep waiting for next permitted activation
+        });
+    });
 
     return late;
   }
@@ -218,31 +402,53 @@ export class OpeningSoundPlayer {
   public setMuted(muted: boolean): void {
     if (this.disposed) return;
     this.muted = muted;
+    if (this.audioEl) {
+      this.audioEl.muted = muted;
+      this.audioEl.volume = muted ? 0 : TARGET_HTML_VOLUME;
+    }
     this.applyMasterGain(muted ? 0.0001 : TARGET_MASTER_GAIN, 0.08);
-    if (this.ctx && this.ctx.state === 'running') {
+    if (this.activeEngine !== 'none') {
       this.onStateChange(muted ? 'muted' : 'playing');
     }
   }
 
   public fadeOut(durationSec = 0.45): void {
-    if (this.disposed || !this.ctx || !this.masterGain) return;
-    this.applyMasterGain(0.0001, durationSec);
+    if (this.disposed) return;
+    if (this.activeEngine === 'html' && this.audioEl) {
+      const el = this.audioEl;
+      const startVol = el.volume;
+      const startTime = performance.now();
+      const durationMs = Math.max(80, durationSec * 1000);
+      const step = () => {
+        if (this.disposed) return;
+        const progress = Math.min(1, (performance.now() - startTime) / durationMs);
+        el.volume = Math.max(0, startVol * (1 - progress));
+        if (progress < 1) {
+          this.fadeFrameId = requestAnimationFrame(step);
+        } else {
+          this.fadeFrameId = null;
+          el.pause();
+        }
+      };
+      this.fadeFrameId = requestAnimationFrame(step);
+      return;
+    }
+
+    if (this.ctx && this.masterGain) {
+      this.applyMasterGain(0.0001, durationSec);
+    }
   }
 
   public dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
     this.clearProbeTimer();
-    const ctx = this.ctx;
-    this.ctx = null;
-    this.masterGain = null;
-    this.dryBus = null;
-    this.wetBus = null;
-    this.noiseBuffer = null;
-
-    if (ctx && ctx.state !== 'closed') {
-      void ctx.close().catch(() => {});
+    this.stopHtmlAudio();
+    if (this.ownsAudioEl && this.audioEl) {
+      this.audioEl.src = '';
     }
+    this.audioEl = null;
+    this.stopWebAudio();
   }
 
   private applyMasterGain(value: number, rampSec: number): void {
@@ -254,12 +460,13 @@ export class OpeningSoundPlayer {
     param.exponentialRampToValueAtTime(Math.max(0.0001, value), now + Math.max(0.015, rampSec));
   }
 
-  private beginPlayback(ctx: AudioContext): void {
-    if (this.scheduled || this.disposed) {
-      this.onStateChange(this.muted ? 'muted' : 'playing');
+  private beginWebAudioPlayback(ctx: AudioContext): void {
+    if (this.scheduled || this.disposed || this.activeEngine === 'html') {
       return;
     }
+    this.activeEngine = 'webaudio';
     this.scheduled = true;
+    this.stopHtmlAudio();
     this.onStateChange(this.muted ? 'muted' : 'playing');
 
     const elapsed = this.getElapsedSec();

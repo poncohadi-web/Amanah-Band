@@ -9,7 +9,7 @@ import {
   AMANAH_OUTLINE_MAIN_CCW,
   AMANAH_OUTLINE_MAIN_CW,
 } from '../data/amanahLogoOutline';
-import { OpeningSoundPlayer } from '../utils/openingSound';
+import { OPENING_SOUND_SRC, OpeningSoundPlayer } from '../utils/openingSound';
 
 interface OpeningSplashProps {
   bandName: string;
@@ -38,6 +38,7 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
   const exitTimerRef = useRef<number | null>(null);
   const doneTimerRef = useRef<number | null>(null);
   const soundRef = useRef<OpeningSoundPlayer | null>(null);
+  const audioElRef = useRef<HTMLAudioElement | null>(null);
   const mountedAtRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : 0);
 
   const reducedMotion =
@@ -75,10 +76,23 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
     document.body.style.overflow = 'hidden';
 
     let audioUnlocked = false;
+    const gestureEvents: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'pointerup',
+      'mousedown',
+      'touchstart',
+      'touchend',
+      'click',
+      'keydown',
+    ];
+
     const removeUnlockListeners = () => {
-      window.removeEventListener('pointerdown', handleFirstGesture);
-      window.removeEventListener('touchstart', handleFirstGesture);
-      window.removeEventListener('keydown', handleFirstGesture);
+      for (const evt of gestureEvents) {
+        window.removeEventListener(evt, handleFirstGesture, { capture: true });
+      }
+      window.removeEventListener('focus', handleRetryAutoplay);
+      window.removeEventListener('pageshow', handleRetryAutoplay);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
 
     const handleFirstGesture = () => {
@@ -93,9 +107,21 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
       }
     };
 
+    const handleRetryAutoplay = () => {
+      if (audioUnlocked || exitingRef.current || !soundRef.current) return;
+      soundRef.current.tryAutoplay();
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        handleRetryAutoplay();
+      }
+    };
+
     const player = new OpeningSoundPlayer({
       startPerfMs: mountedAtRef.current,
       reducedMotion,
+      audioElement: audioElRef.current,
       onStateChange: (state) => {
         if (state === 'playing' || state === 'unsupported') {
           audioUnlocked = true;
@@ -105,9 +131,12 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
     });
     soundRef.current = player;
 
-    window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
-    window.addEventListener('touchstart', handleFirstGesture, { passive: true });
-    window.addEventListener('keydown', handleFirstGesture);
+    for (const evt of gestureEvents) {
+      window.addEventListener(evt, handleFirstGesture, { passive: true, capture: true });
+    }
+    window.addEventListener('focus', handleRetryAutoplay);
+    window.addEventListener('pageshow', handleRetryAutoplay);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
 
     player.tryAutoplay();
     scheduleExitIn(reducedMotion ? REDUCED_HOLD_MS : HOLD_DURATION_MS, triggerExit);
@@ -132,6 +161,16 @@ export function OpeningSplash({ bandName, slogan, onComplete }: OpeningSplashPro
         isExiting ? 'opening-splash-exiting pointer-events-none' : ''
       }`}
     >
+      {/* Hidden native audio element maximizes autoplay compatibility across all browsers */}
+      <audio
+        ref={audioElRef}
+        src={OPENING_SOUND_SRC}
+        preload="auto"
+        autoPlay
+        playsInline
+        aria-hidden="true"
+        className="sr-only"
+      />
       {/* Subtle radial stage depth and neutral white backlight behind the logo */}
       <div aria-hidden="true" className="opening-stage-vignette pointer-events-none absolute inset-0" />
       <div aria-hidden="true" className="opening-stage-halo pointer-events-none absolute left-1/2 top-1/2" />

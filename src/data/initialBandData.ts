@@ -639,7 +639,7 @@ export const INITIAL_SCHEDULES: ScheduleEvent[] = [
     id: 'ev-latihan-20261206',
     title: 'Latihan Rutin Amanah Band',
     category: 'rehearsal',
-    date: '2026-12-19',
+    date: '2026-12-20',
     startTime: '09:00',
     endTimeLabel: 'selesai',
     venue: 'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',

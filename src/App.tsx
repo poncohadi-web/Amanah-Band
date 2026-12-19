@@ -203,6 +203,9 @@ export default function App() {
       const latihan20261219Synced = window.localStorage.getItem(
         'ruangband_schedule_latihan_20261219_v12',
       );
+      const latihan20261220Synced = window.localStorage.getItem(
+        'ruangband_schedule_latihan_20261220_v13',
+      );
       if (
         !schedulesEmptySynced ||
         !revanScheduleSynced ||
@@ -213,7 +216,8 @@ export default function App() {
         !latihan20261206Synced ||
         !latihan20261213Synced ||
         !revanJan172027Synced ||
-        !latihan20261219Synced
+        !latihan20261219Synced ||
+        !latihan20261220Synced
       ) {
         window.localStorage.setItem('ruangband_schedules_empty_v1', '1');
         window.localStorage.setItem('ruangband_schedule_revan_v2', '1');
@@ -225,6 +229,7 @@ export default function App() {
         window.localStorage.setItem('ruangband_schedule_latihan_20261213_v10', '1');
         window.localStorage.setItem('ruangband_schedule_revan_date_20270117_v11', '1');
         window.localStorage.setItem('ruangband_schedule_latihan_20261219_v12', '1');
+        window.localStorage.setItem('ruangband_schedule_latihan_20261220_v13', '1');
         const defaultSampleIds = new Set(['ev1', 'ev2', 'ev3', 'ev4', 'ev5', 'ev6']);
         setSchedules((prev) => {
           const cleaned = prev
@@ -243,11 +248,13 @@ export default function App() {
               if (updated.id === 'ev-latihan-20261206') {
                 updated = {
                   ...updated,
-                  date: !latihan20261219Synced
-                    ? '2026-12-19'
-                    : !latihan20261213Synced
-                      ? '2026-12-13'
-                      : updated.date,
+                  date: !latihan20261220Synced
+                    ? '2026-12-20'
+                    : !latihan20261219Synced
+                      ? '2026-12-19'
+                      : !latihan20261213Synced
+                        ? '2026-12-13'
+                        : updated.date,
                   venue:
                     'Basecamp Amanah Band — Grand Permata Residence Blok M7 No.36, Sriamur - Tambun Utara, Kab. Bekasi',
                 };
@@ -1068,6 +1075,27 @@ export default function App() {
 
     const unsubSchedules = subscribeSharedSchedules(
       (remoteSchedules) => {
+        try {
+          const fsKey = 'ruangband_schedule_latihan_20261220_fs_v13';
+          if (!window.localStorage.getItem(fsKey)) {
+            const target = remoteSchedules.find((ev) => ev.id === 'ev-latihan-20261206');
+            if (target) {
+              window.localStorage.setItem(fsKey, '1');
+              if (target.date !== '2026-12-20') {
+                const updatedTarget = { ...target, date: '2026-12-20' };
+                setSchedules(
+                  remoteSchedules.map((ev) => (ev.id === target.id ? updatedTarget : ev)),
+                );
+                void updateSharedSchedule(authorizedUser, updatedTarget).catch((err) => {
+                  setFirestoreFatalError(err instanceof Error ? err : new Error(String(err)));
+                });
+                return;
+              }
+            }
+          }
+        } catch {
+          // ignore storage errors
+        }
         setSchedules(remoteSchedules);
       },
       (err) => setFirestoreFatalError(err),
